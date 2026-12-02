@@ -1,5 +1,5 @@
 <?php
-// test
+// kok gabisa wo
 /**
  * auth/otp.php  -  SATU-SATUNYA file baru untuk fitur OTP email.
  *
