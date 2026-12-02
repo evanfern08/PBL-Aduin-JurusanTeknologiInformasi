@@ -228,6 +228,25 @@
         </div>
 
       </form>
+<form id="otpForm" class="space-y-3.5 hidden" novalidate>
+  <div class="text-center">
+    <h3 class="text-lg font-extrabold text-navy">Verifikasi Email</h3>
+    <p class="text-xs text-slate-500 mt-1">
+      Kami mengirim kode 6 digit ke <b id="otpEmailLabel"></b>.<br>Masukkan kode tersebut di bawah ini.
+    </p>
+  </div>
+  <input type="text" id="otpKode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+    placeholder="••••••"
+    class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-center text-2xl tracking-[0.5em] font-bold text-slate-800 focus:outline-none focus:ring-4 focus:ring-cyanblue/15 focus:border-cyanblue">
+  <button type="submit"
+    class="w-full py-3.5 rounded-2xl bg-navy hover:bg-navy-light text-white font-bold text-xs tracking-wide shadow-lg shadow-navy/20 transition-all cursor-pointer inline-flex items-center justify-center">
+    <span>Verifikasi</span>
+  </button>
+  <div class="text-center text-xs text-slate-500">
+    Belum menerima kode?
+    <button type="button" id="otpKirimUlang" class="text-cyanblue-dark font-bold hover:underline disabled:opacity-50 disabled:no-underline">Kirim ulang</button>
+  </div>
+</form>
     </div>
 
   </main>

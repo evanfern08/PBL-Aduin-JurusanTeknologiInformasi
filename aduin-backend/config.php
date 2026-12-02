@@ -22,6 +22,12 @@ return [
     'cloudinary_api_secret' => '7WCAh6BNIGUjofFEfdbCvGCjVNE',
     'cloudinary_folder'     => 'aduin',
 
+    'smtp_host' => getenv('ADUIN_SMTP_HOST') ?: 'smtp.gmail.com',
+    'smtp_port' => getenv('ADUIN_SMTP_PORT') ?: '587',
+    'smtp_user' => getenv('ADUIN_SMTP_USER') ?: '',
+    'smtp_pass' => getenv('ADUIN_SMTP_PASS') ?: '',
+    'smtp_from' => getenv('ADUIN_SMTP_FROM') ?: '',
+
     // true = pesan error teknis (SQL) ikut dikirim ke browser. Matikan saat demo/produksi.
     // 'debug'    => getenv('ADUIN_DEBUG') === '1',
         'debug'    => true,

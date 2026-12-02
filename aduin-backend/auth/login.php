@@ -49,6 +49,15 @@ try {
         json_response(null, 'ID/Email atau password salah.', 401);
     }
 
+    // Mahasiswa/dosen wajib verifikasi email dulu (teknisi & sekjur dibuat admin, dikecualikan)
+    if (in_array($user['role'], ['mahasiswa', 'dosen'], true) && !$user['email_terverifikasi']) {
+        json_response(
+            ['perlu_verifikasi' => true, 'email' => $user['email']],
+            'Email belum diverifikasi. Masukkan kode OTP yang dikirim ke email Anda.',
+            403
+        );
+    }
+
     $profil = profil_lengkap($pdo, (int)$user['id_user']);
 
     if ($profil['role'] === 'teknisi' && $profil['status_teknisi'] === 'Nonaktif') {

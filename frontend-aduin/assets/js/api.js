@@ -84,6 +84,7 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     if (!json.success && !json.ok) {
       const err = new Error(json.message || 'Permintaan gagal.');
       err.status = res.status;
+      err.data = json.data;
       throw err;
     }
     if (json.ok) return { data: json.data, meta: json.meta };
