@@ -1,3 +1,4 @@
+// sudah ada php mailernya
 /**
  * app.js - ADUIN: fungsi global semua halaman
  * (sidebar responsif, login, registrasi, profil di sidebar, halaman Pengaturan).

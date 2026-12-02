@@ -31,7 +31,7 @@ if ($id === '' || $password === '') {
 }
 
 try {
-    $sql = "SELECT u.id_user, u.password
+    $sql = "SELECT u.id_user, u.password, u.email, u.role, u.email_terverifikasi
             FROM users u
             LEFT JOIN mahasiswa m ON m.id_user = u.id_user
             LEFT JOIN dosen d     ON d.id_user = u.id_user
@@ -49,7 +49,7 @@ try {
         json_response(null, 'ID/Email atau password salah.', 401);
     }
 
-    // Mahasiswa/dosen wajib verifikasi email dulu (teknisi & sekjur dibuat admin, dikecualikan)
+    // Mahasiswa/dosen wajib verifikasi email (OTP) dulu. Teknisi & sekjur dibuat admin, dikecualikan.
     if (in_array($user['role'], ['mahasiswa', 'dosen'], true) && !$user['email_terverifikasi']) {
         json_response(
             ['perlu_verifikasi' => true, 'email' => $user['email']],

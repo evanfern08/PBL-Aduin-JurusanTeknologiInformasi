@@ -2,12 +2,11 @@
     "name": "aduin/backend",
     "description": "Backend ADUIN (PHP native di Vercel)",
     "require": {
-        "phpmailer/phpmailer": "^6.9",
         "php": ">=8.1",
         "ext-zip": "*",
         "ext-gd": "*",
-        "phpoffice/phpword": "^1.2"
-        
+        "phpoffice/phpword": "^1.2",
+        "phpmailer/phpmailer": "^6.9"
     },
     "config": {
         "optimize-autoloader": true
