@@ -412,8 +412,8 @@
     selKat.innerHTML = '<option value="">Pilih kategori</option>' +
       kategori.map((k) => '<option value="' + k.id_fasilitas + '">' + esc(k.nama_kategori) + '</option>').join('');
 
-    jadikanDapatDicari(selRuang, 'Cari ruangan...');
-    jadikanDapatDicari(selKat, 'Cari kategori...');
+    jadikanDapatDicari(selRuang, 'Cari lokasi, misalnya ruang kelas...');
+    jadikanDapatDicari(selKat, 'Cari fasilitas, misalnya AC, kursi...');
   }
 
   /* ------------------------------------------------------------------
