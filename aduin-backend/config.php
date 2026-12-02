@@ -35,7 +35,7 @@ return [
     // SMTP untuk kirim OTP email. Isi lewat Environment Variables (jangan tulis password di sini).
     'smtp_host' => getenv('ADUIN_SMTP_HOST') ?: 'smtp.gmail.com',
     'smtp_port' => getenv('ADUIN_SMTP_PORT') ?: '587',
-    'smtp_user' => getenv('ADUIN_SMTP_USER') ?: '',
-    'smtp_pass' => getenv('ADUIN_SMTP_PASS') ?: '',
-    'smtp_from' => getenv('ADUIN_SMTP_FROM') ?: '',
+    'smtp_user' => getenv('ADUIN_SMTP_USER') ?: 'aduinpbl@gmail.com',
+    'smtp_pass' => getenv('ADUIN_SMTP_PASS') ?: 'y4sUd4hl4h',
+    'smtp_from' => getenv('ADUIN_SMTP_FROM') ?: 'aduinpbl@gmail.com',
 ];
