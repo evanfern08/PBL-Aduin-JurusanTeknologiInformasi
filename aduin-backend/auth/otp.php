@@ -1,5 +1,4 @@
 <?php
-// kok gabisa wo
 /**
  * auth/otp.php  -  SATU-SATUNYA file baru untuk fitur OTP email.
  *
@@ -32,7 +31,9 @@ function otp_siapkan_tabel(PDO $pdo): void {
 
 function otp_kirim_email(string $tujuan, string $nama, string $kode): void {
     global $ADUIN;
-    require_once __DIR__ . '/../vendor/autoload.php';
+    require_once __DIR__ . '/../phpmailer/Exception.php';
+    require_once __DIR__ . '/../phpmailer/PHPMailer.php';
+    require_once __DIR__ . '/../phpmailer/SMTP.php';
 
     if (empty($ADUIN['smtp_host']) || empty($ADUIN['smtp_user']) || empty($ADUIN['smtp_pass'])) {
         throw new RuntimeException('SMTP belum dikonfigurasi (smtp_host/smtp_user/smtp_pass).');
