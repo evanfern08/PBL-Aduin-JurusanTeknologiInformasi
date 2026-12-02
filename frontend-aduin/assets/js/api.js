@@ -7,6 +7,7 @@
 
   // GANTI baris konfigurasi CFG menjadi ini:
 const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
+const TIME_ZONE = 'Asia/Jakarta';
   /* Lokasi akar frontend (folder yang berisi login.html), dihitung dari lokasi api.js */
   const ROOT = (function () {
     const s = document.currentScript && document.currentScript.src;
@@ -112,23 +113,31 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     return API_BASE + '/' + String(path).replace(/^\/+/, '');
   }
 
-  /* "2026-10-24 14:44:22.438037" (waktu WIB tanpa zona) -> Date */
+  /* Timestamp tanpa zona dianggap WIB; timestamp ber-offset dirender dalam zona Jakarta. */
   function parseTanggal(str) {
     if (!str) return null;
-    const d = new Date(String(str).replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1'));
+    let nilai = String(str).trim().replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1');
+    if (/[+-]\d{2}$/.test(nilai)) nilai += ':00';
+    else if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(nilai)) nilai += '+07:00';
+    const d = new Date(nilai);
     return isNaN(d.getTime()) ? null : d;
   }
   function tanggalPendek(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+    return d ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: TIME_ZONE }) : '-';
   }
   function tanggalPanjang(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+    return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TIME_ZONE }) : '-';
   }
   function jamMenit(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB' : '-';
+    if (!d) return '-';
+    const parts = new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TIME_ZONE,
+    }).formatToParts(d);
+    const ambil = (jenis) => parts.find((part) => part.type === jenis).value;
+    return ambil('hour') + ':' + ambil('minute') + ' WIB';
   }
   function tanggalJam(str) {
     const d = parseTanggal(str);
@@ -141,7 +150,11 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
   function tanggalIso(str) {
     const d = parseTanggal(str);
     if (!d) return '';
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(d);
+    const ambil = (jenis) => parts.find((part) => part.type === jenis).value;
+    return ambil('year') + '-' + ambil('month') + '-' + ambil('day');
   }
 
   /* Kelas warna pill per status tampilan */

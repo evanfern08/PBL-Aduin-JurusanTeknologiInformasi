@@ -405,11 +405,26 @@ function sql_pengaduan_select(): string {
                        WHEN pt.waktu_mulai IS NOT NULL THEN 'Sedang Dikerjakan'
                        ELSE 'Tugas Baru'
                    END AS status_tugas,
-                   (SELECT MIN(rs.\"timestamp\") FROM riwayat_status rs
-                     WHERE rs.id_pengaduan = p.id_pengaduan
-                       AND rs.status_baru <> 'Menunggu Verifikasi') AS tanggal_verifikasi,
-                   (SELECT MAX(rs.\"timestamp\") FROM riwayat_status rs
-                     WHERE rs.id_pengaduan = p.id_pengaduan) AS tanggal_status_terakhir
+                   timeline.tanggal_verifikasi,
+                   timeline.tanggal_status_terakhir,
+                   CASE
+                       WHEN lower(replace(p.status, ' ', '_')) IN ('menunggu_verifikasi', 'menunggu_validasi') THEN NULL
+                       ELSE COALESCE(
+                           verifikasi.\"timestamp\",
+                           timeline.tanggal_verifikasi
+                       )
+                   END AS diverifikasi_at,
+                   CASE
+                       WHEN lower(replace(p.status, ' ', '_')) IN ('menunggu_verifikasi', 'menunggu_validasi') THEN NULL
+                       ELSE COALESCE(verifikasi.nama, uv.nama)
+                   END AS diverifikasi_oleh,
+                   verifikasi.status_baru AS status_verifikasi,
+                   CASE WHEN p.status = 'Ditolak' THEN COALESCE(verifikasi.\"timestamp\", timeline.ditolak_at) END AS ditolak_at,
+                   CASE WHEN p.status = 'Ditolak' THEN COALESCE(verifikasi.nama, uv.nama) END AS ditolak_oleh,
+                   timeline.dalam_perbaikan_at,
+                   timeline.diteruskan_ke_pusat_at,
+                   timeline.menunggu_review_at,
+                   timeline.selesai_at
             FROM pengaduan p
             JOIN ruangan r            ON p.id_ruangan   = r.id_ruangan
             JOIN kategori_fasilitas k ON p.id_fasilitas = k.id_fasilitas
@@ -417,12 +432,80 @@ function sql_pengaduan_select(): string {
             LEFT JOIN mahasiswa m     ON m.id_user      = u.id_user
             LEFT JOIN dosen d         ON d.id_user      = u.id_user
             LEFT JOIN users uv        ON p.id_verifikator = uv.id_user
+            LEFT JOIN LATERAL (
+                SELECT MIN(CASE WHEN rs.status_baru <> 'Menunggu Verifikasi' THEN rs.\"timestamp\" END) AS tanggal_verifikasi,
+                       MAX(rs.\"timestamp\") AS tanggal_status_terakhir,
+                       MIN(CASE WHEN rs.status_baru = 'Ditolak' THEN rs.\"timestamp\" END) AS ditolak_at,
+                       MIN(CASE WHEN rs.status_baru = 'Dalam Perbaikan' THEN rs.\"timestamp\" END) AS dalam_perbaikan_at,
+                       MIN(CASE WHEN rs.status_baru = 'Diteruskan ke Pusat' THEN rs.\"timestamp\" END) AS diteruskan_ke_pusat_at,
+                       MAX(CASE WHEN rs.status_baru = 'Menunggu Review Hasil' THEN rs.\"timestamp\" END) AS menunggu_review_at,
+                       MAX(CASE WHEN rs.status_baru = 'Selesai' THEN rs.\"timestamp\" END) AS selesai_at
+                FROM riwayat_status rs
+                WHERE rs.id_pengaduan = p.id_pengaduan
+            ) timeline ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT rs.\"timestamp\", rs.status_baru, changed_by.nama
+                FROM riwayat_status rs
+                JOIN users changed_by ON changed_by.id_user = rs.changed_by
+                WHERE rs.id_pengaduan = p.id_pengaduan
+                  AND changed_by.role = 'sekjur'
+                  AND rs.status_baru IN ('Dalam Perbaikan', 'Diteruskan ke Pusat', 'Ditolak', 'Diproses')
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM riwayat_status reset
+                      WHERE reset.id_pengaduan = rs.id_pengaduan
+                        AND reset.status_baru = 'Menunggu Verifikasi'
+                        AND (reset.\"timestamp\" > rs.\"timestamp\"
+                             OR (reset.\"timestamp\" = rs.\"timestamp\" AND reset.id_riwayat > rs.id_riwayat))
+                  )
+                ORDER BY rs.\"timestamp\" ASC, rs.id_riwayat ASC
+                LIMIT 1
+            ) verifikasi ON TRUE
             LEFT JOIN penanganan_tugas pt ON pt.id_pengaduan = p.id_pengaduan
             LEFT JOIN users ut        ON pt.id_teknisi  = ut.id_user";
 }
 
+function timestamp_iso8601_jakarta($value): ?string {
+    if ($value === null || $value === '') {
+        return null;
+    }
+
+    $zonaJakarta = new DateTimeZone('Asia/Jakarta');
+    $nilai = (string)$value;
+    if (preg_match('/[+-]\d{2}$/', $nilai)) {
+        $nilai .= ':00';
+    }
+    $timestamp = new DateTimeImmutable($nilai, $zonaJakarta);
+    return $timestamp->setTimezone($zonaJakarta)->format('Y-m-d\TH:i:sP');
+}
+
+function format_riwayat_status(array $row): array {
+    if (array_key_exists('timestamp', $row)) {
+        $row['timestamp'] = timestamp_iso8601_jakarta($row['timestamp']);
+    }
+    return $row;
+}
+
 // Tambahkan field turunan (daftar foto, integer) ke satu baris pengaduan
 function format_pengaduan(array $row): array {
+    foreach ([
+        'tanggal_lapor',
+        'waktu_mulai',
+        'waktu_selesai',
+        'tanggal_verifikasi',
+        'tanggal_status_terakhir',
+        'diverifikasi_at',
+        'ditolak_at',
+        'dalam_perbaikan_at',
+        'diteruskan_ke_pusat_at',
+        'menunggu_review_at',
+        'selesai_at',
+    ] as $field) {
+        if (array_key_exists($field, $row)) {
+            $row[$field] = timestamp_iso8601_jakarta($row[$field]);
+        }
+    }
+
     $row['id_pengaduan']  = (int)$row['id_pengaduan'];
     $row['id_pelapor']    = (int)$row['id_pelapor'];
     $row['id_ruangan']    = (int)$row['id_ruangan'];
@@ -459,5 +542,5 @@ function ambil_riwayat(PDO $pdo, int $idPengaduan): array {
                            WHERE rs.id_pengaduan = :id
                            ORDER BY rs.\"timestamp\" ASC, rs.id_riwayat ASC");
     $stmt->execute([':id' => $idPengaduan]);
-    return $stmt->fetchAll();
+    return array_map('format_riwayat_status', $stmt->fetchAll());
 }

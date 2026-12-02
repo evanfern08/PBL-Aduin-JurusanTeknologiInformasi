@@ -122,7 +122,10 @@
                 l.lantai + '</span></td>' +
                 '<td><span class="status-pill">' + esc(l.nama_kategori) + '</span></td>' +
                 '<td>' + A.tanggalJam(l.tanggal_lapor) + '</td>' +
-                '<td><span class="status-pill ' + A.pillClass(l.status) + '">' + esc(l.status) + '</span></td>';
+                '<td><span class="status-pill ' + A.pillClass(l.status) + '">' + esc(l.status) + '</span>' +
+                '<span class="cell-meta" style="display:block;margin-top:4px;">Diteruskan oleh ' +
+                esc(l.diverifikasi_oleh || l.nama_verifikator || '-') + ' · ' +
+                esc(A.tanggalJam(l.diteruskan_ke_pusat_at || l.diverifikasi_at || l.tanggal_verifikasi)) + '</span></td>';
             tbody.appendChild(tr);
         });
 

@@ -154,7 +154,7 @@ try {
         $stmtRiwayat->execute();
 
         $riwayatPerLaporan = [];
-        foreach ($stmtRiwayat->fetchAll() as $riwayat) {
+        foreach (array_map('format_riwayat_status', $stmtRiwayat->fetchAll()) as $riwayat) {
             $riwayatPerLaporan[(int)$riwayat['id_pengaduan']][] = $riwayat;
         }
         foreach ($laporan as &$item) {
