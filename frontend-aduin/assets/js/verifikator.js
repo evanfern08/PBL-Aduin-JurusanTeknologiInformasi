@@ -250,13 +250,34 @@
     const pusat = l.status_ui === 'Diteruskan ke Pusat';
     const review = l.status_ui === 'Menunggu Review Hasil';
     const idx = URUTAN[l.status_ui] ?? 0;
+    const waktuVerifikasi = l.diverifikasi_at || l.tanggal_verifikasi;
+    const namaVerifikator = l.diverifikasi_oleh || l.nama_verifikator;
+    const subWaktu = (waktu, keterangan) =>
+      esc(A.tanggalJam(waktu)) + (keterangan ? '<br>' + esc(keterangan) : '');
+    const sudahDiputuskan = l.status_ui !== 'Menunggu Verifikasi';
 
     const node = [
-      { label: 'Menunggu Verifikasi', sub: A.tanggalPendek(l.tanggal_lapor) },
-      { label: 'Diverifikasi', sub: l.tanggal_verifikasi ? A.tanggalPendek(l.tanggal_verifikasi) : 'Validasi Kajur' },
-      { label: pusat ? 'UPA PP Pusat' : 'Dalam Perbaikan', sub: pusat ? 'Diserahkan ke Pusat' : (l.nama_teknisi || 'Teknisi') },
-      { label: 'Menunggu Review Hasil', sub: 'Pemeriksaan hasil' },
-      { label: 'Selesai', sub: 'Fasilitas normal' },
+      { label: 'Menunggu Verifikasi', sub: subWaktu(l.tanggal_lapor) },
+      {
+        label: 'Diverifikasi',
+        sub: sudahDiputuskan
+          ? subWaktu(waktuVerifikasi, namaVerifikator && !ditolak ? 'oleh ' + namaVerifikator : '')
+          : 'Validasi Kajur',
+      },
+      {
+        label: pusat ? 'UPA PP Pusat' : 'Dalam Perbaikan',
+        sub: (pusat || idx >= 2)
+          ? subWaktu(pusat ? l.diteruskan_ke_pusat_at : l.dalam_perbaikan_at, pusat ? 'Diserahkan ke Pusat' : (l.nama_teknisi || 'Teknisi'))
+          : esc(l.nama_teknisi || 'Teknisi'),
+      },
+      {
+        label: 'Menunggu Review Hasil',
+        sub: idx >= 3 ? subWaktu(l.menunggu_review_at, 'Pemeriksaan hasil') : 'Pemeriksaan hasil',
+      },
+      {
+        label: 'Selesai',
+        sub: l.status_ui === 'Selesai' ? subWaktu(l.selesai_at || l.tanggal_status_terakhir, 'Fasilitas normal') : 'Fasilitas normal',
+      },
     ];
     const timeline = node.map((n, i) => {
       let cls = 'timeline-node', dot = i + 1;
@@ -266,8 +287,8 @@
           if (l.status_ui === 'Selesai') { cls += ' success'; dot = '✓'; }
           else { cls += ' active'; dot = i === 0 ? '…' : i === 2 ? '⚙' : i + 1; }
         }
-      } else if (i === 0) { cls += ' done'; dot = '✓'; }
-      return '<div class="' + cls + '"><div class="timeline-dot">' + dot + '</div><span class="timeline-caption">' + esc(n.label) + '</span><span class="timeline-sub">' + esc(n.sub) + '</span></div>';
+      } else if (i < 2) { cls += ' done'; dot = '✓'; }
+      return '<div class="' + cls + '"><div class="timeline-dot">' + dot + '</div><span class="timeline-caption">' + esc(n.label) + '</span><span class="timeline-sub">' + n.sub + '</span></div>';
     }).join('');
 
     let aksi = '';
@@ -279,7 +300,12 @@
     }
 
     let catatan = '';
-    if (ditolak && l.alasan_penolakan) catatan = '<p style="font-size:12px;color:#b91c1c;margin-top:10px;">Alasan penolakan: ' + esc(l.alasan_penolakan) + '</p>';
+    if (ditolak) {
+      catatan = '<p style="font-size:12px;color:#b91c1c;margin-top:10px;">Ditolak oleh ' +
+        esc(l.ditolak_oleh || l.diverifikasi_oleh || l.nama_verifikator || '-') + ' · ' +
+        esc(A.tanggalJam(l.ditolak_at || waktuVerifikasi)) +
+        (l.alasan_penolakan ? '<br>Alasan penolakan: ' + esc(l.alasan_penolakan) : '') + '</p>';
+    }
     else if (l.status_ui === 'Dalam Perbaikan' && l.revisi_ke > 0 && l.catatan_revisi) {
       catatan = '<p style="font-size:12px;color:#b45309;margin-top:10px;">Revisi ke-' + l.revisi_ke + ' dikirim ke teknisi: ' + esc(l.catatan_revisi) + '</p>';
     }
@@ -797,6 +823,15 @@
     setText('detailLokasi', d.nama_ruangan);
     setText('detailKategori', d.nama_kategori);
     setText('detailStatus', d.status_ui);
+    const ditolak = d.status_ui === 'Ditolak';
+    const namaVerifikator = ditolak
+      ? (d.ditolak_oleh || d.diverifikasi_oleh || d.nama_verifikator)
+      : (d.diverifikasi_oleh || d.nama_verifikator);
+    const waktuVerifikasi = ditolak
+      ? (d.ditolak_at || d.diverifikasi_at || d.tanggal_verifikasi)
+      : (d.diverifikasi_at || d.tanggal_verifikasi);
+    setText('detailVerifikasi', (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
+      (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
     setText('detailTanggal', A.tanggalJam(d.tanggal_lapor));
     setText('detailDeskripsi', d.deskripsi || '-');
 
