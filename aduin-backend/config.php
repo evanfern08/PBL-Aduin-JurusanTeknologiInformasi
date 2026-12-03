@@ -7,7 +7,7 @@
  * Jika tidak diatur, nilai default di bawah yang dipakai.
  */
 
-// itu aja s
+// ini gimana woela
 
 return [
     'db_host'  => getenv('ADUIN_DB_HOST') ?: 'aws-0-ap-northeast-2.pooler.supabase.com',
