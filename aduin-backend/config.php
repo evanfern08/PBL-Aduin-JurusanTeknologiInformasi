@@ -32,6 +32,7 @@ return [
     // Batas unggahan foto.
     'max_foto_bytes'   => 10 * 1024 * 1024,
     'max_foto_pengaduan' => 5,
+    //
     // SMTP untuk kirim OTP email. Isi lewat Environment Variables (jangan tulis password di sini).
     'smtp_host' => getenv('ADUIN_SMTP_HOST') ?: 'smtp-relay.brevo.com',
     'smtp_port' => getenv('ADUIN_SMTP_PORT') ?: '587',
