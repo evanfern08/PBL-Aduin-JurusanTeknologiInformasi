@@ -696,11 +696,6 @@
         await muatLaporan();
         renderDashboard();
         renderDaftar();
-        const detailId = new URLSearchParams(window.location.search).get('laporan');
-        if (detailId && /^[1-9]\d*$/.test(detailId)) {
-          const laporanDetail = semuaLaporan.find((r) => String(r.id_pengaduan) === detailId);
-          if (laporanDetail) bukaDetail(laporanDetail);
-        }
       } catch (err) {
         A.showToast(err.message, 'error');
         const tbody = document.getElementById('dashboard-reports');

@@ -64,15 +64,6 @@ try {
         json_response(null, 'Akun teknisi ini dinonaktifkan. Hubungi verifikator.', 403);
     }
 
-    try {
-        $profil['access_token'] = buat_token_sesi($profil);
-    } catch (RuntimeException $e) {
-        if (in_array($profil['role'], ['mahasiswa', 'dosen'], true)) {
-            error_log('[ADUIN] Pelapor authentication secret is not configured.');
-            json_response(null, 'Layanan autentikasi belum dikonfigurasi.', 503);
-        }
-    }
-
     // Data lama menyimpan password sebagai teks biasa: tingkatkan menjadi hash bcrypt saat login berhasil.
     if (!password_get_info($user['password'])['algo']) {
         $up = $pdo->prepare("UPDATE users SET password = :p WHERE id_user = :id");
