@@ -50,6 +50,8 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
   /* ====================== REQUEST ====================== */
   async function request(method, path, data, params) {
     let url = API_BASE + '/' + path.replace(/^\/+/, '');
+    const apiPath = path.replace(/^\/+/, '');
+    const endpointNotifikasi = ['api/notifikasi.php', 'api/notifikasi_baca.php', 'api/notifikasi_baca_semua.php'].includes(apiPath);
     if (params) {
       const q = new URLSearchParams();
       Object.keys(params).forEach(function (k) {
@@ -60,6 +62,10 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     }
 
     const opts = { method: method, headers: {}, credentials: 'same-origin' };
+    if (endpointNotifikasi) {
+      const session = getSession();
+      if (session && session.access_token) opts.headers.Authorization = 'Bearer ' + session.access_token;
+    }
     if (data instanceof FormData) {
       opts.body = data;
     } else if (data !== undefined && data !== null) {
@@ -79,12 +85,22 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     let json = null;
     try { json = await res.json(); } catch (e) { /* bukan JSON */ }
     if (!json) {
-      throw new Error('Respons server tidak valid (HTTP ' + res.status + '). Periksa log PHP.');
+      const err = new Error('Respons server tidak valid (HTTP ' + res.status + '). Periksa log PHP.');
+      if (endpointNotifikasi && res.status === 401 && getSession()) {
+        clearSession();
+        window.location.replace(ROOT + 'login.html');
+      }
+      if (endpointNotifikasi) err.status = res.status;
+      throw err;
     }
     if (!json.success && !json.ok) {
       const err = new Error(json.message || 'Permintaan gagal.');
       err.status = res.status;
       err.data = json.data;
+      if (endpointNotifikasi && res.status === 401 && getSession()) {
+        clearSession();
+        window.location.replace(ROOT + 'login.html');
+      }
       throw err;
     }
     if (json.ok) return { data: json.data, meta: json.meta };

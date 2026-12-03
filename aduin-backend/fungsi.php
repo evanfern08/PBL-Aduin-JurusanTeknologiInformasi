@@ -113,6 +113,80 @@ function ini_bytes(string $val): int {
     return $num;
 }
 
+function auth_secret(): string {
+    global $ADUIN;
+    $secret = (string)($ADUIN['auth_secret'] ?? '');
+    if (strlen($secret) < 32) {
+        throw new RuntimeException('ADUIN_AUTH_SECRET must contain at least 32 characters.');
+    }
+    return $secret;
+}
+
+function base64url_encode(string $value): string {
+    return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+}
+
+function buat_token_sesi(array $user): string {
+    $payload = base64url_encode(json_encode([
+        'sub' => (int)$user['id_user'],
+        'role' => (string)$user['role'],
+        'exp' => time() + 43200,
+    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    $signature = hash_hmac('sha256', $payload, auth_secret(), true);
+    return $payload . '.' . base64url_encode($signature);
+}
+
+function autentikasi_token(PDO $pdo, array $rolesDiizinkan): array {
+    $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+    if ($header === '' && function_exists('getallheaders')) {
+        $headers = getallheaders();
+        $header = is_array($headers) ? (string)($headers['Authorization'] ?? $headers['authorization'] ?? '') : '';
+    }
+    if (!preg_match('/^Bearer ([A-Za-z0-9._-]+)$/', $header, $match)) {
+        json_response(null, 'Autentikasi diperlukan.', 401);
+    }
+
+    try {
+        $parts = explode('.', $match[1]);
+        if (count($parts) !== 2) {
+            json_response(null, 'Autentikasi tidak valid.', 401);
+        }
+        [$payload, $signature] = $parts;
+        $expected = base64url_encode(hash_hmac('sha256', $payload, auth_secret(), true));
+        if (!hash_equals($expected, $signature)) {
+            json_response(null, 'Autentikasi tidak valid.', 401);
+        }
+
+        $json = strtr($payload, '-_', '+/');
+        $json .= str_repeat('=', (4 - strlen($json) % 4) % 4);
+        $claims = json_decode(base64_decode($json, true) ?: '', true, 8, JSON_THROW_ON_ERROR);
+    } catch (Throwable $e) {
+        if ($e instanceof RuntimeException && strpos($e->getMessage(), 'ADUIN_AUTH_SECRET') !== false) {
+            error_log('[ADUIN] Notifikasi authentication secret is not configured.');
+            json_response(null, 'Layanan autentikasi belum dikonfigurasi.', 503);
+        }
+        json_response(null, 'Autentikasi tidak valid.', 401);
+    }
+
+    if (!is_array($claims) || !isset($claims['sub'], $claims['role'], $claims['exp'])
+        || !is_numeric($claims['sub']) || (int)$claims['sub'] <= 0
+        || !is_string($claims['role']) || !is_numeric($claims['exp'])
+        || (int)$claims['exp'] <= time()) {
+        json_response(null, 'Sesi telah berakhir. Silakan masuk kembali.', 401);
+    }
+
+    $stmt = $pdo->prepare('SELECT id_user, role FROM users WHERE id_user = :id');
+    $stmt->execute([':id' => (int)$claims['sub']]);
+    $user = $stmt->fetch();
+    if (!$user || $user['role'] !== $claims['role']) {
+        json_response(null, 'Autentikasi tidak valid.', 401);
+    }
+    if (!in_array($user['role'], $rolesDiizinkan, true)) {
+        json_response(null, 'Akses ditolak.', 403);
+    }
+    return $user;
+}
+
 /* ======================================================================
    2. UPLOAD FOTO
    ====================================================================== */
@@ -517,6 +591,47 @@ function format_pengaduan(array $row): array {
     $row['revisi_ke']     = (int)($row['revisi_ke'] ?? 0);
     $row['foto_list']     = daftar_foto($row['foto_bukti'] ?? null);
     return $row;
+}
+
+function buat_notifikasi(PDO $pdo, int $idPelapor, int $idPengaduan, string $tipe, ?string $alasan = null): void {
+    $judulPerTipe = [
+        'selesai' => 'Laporan selesai ditangani',
+        'dikembalikan' => 'Laporan dikembalikan',
+    ];
+    if (!isset($judulPerTipe[$tipe])) {
+        throw new InvalidArgumentException('Tipe notifikasi tidak valid.');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT p.id_pelapor, p.id_pengaduan, k.nama_kategori, r.nama_ruangan
+         FROM pengaduan p
+         JOIN kategori_fasilitas k ON k.id_fasilitas = p.id_fasilitas
+         JOIN ruangan r ON r.id_ruangan = p.id_ruangan
+         WHERE p.id_pengaduan = :id_pengaduan'
+    );
+    $stmt->execute([':id_pengaduan' => $idPengaduan]);
+    $laporan = $stmt->fetch();
+    if (!$laporan || (int)$laporan['id_pelapor'] !== $idPelapor) {
+        throw new RuntimeException('Notifikasi tidak sesuai dengan pemilik laporan.');
+    }
+
+    $kode = 'ADU-' . str_pad((string)$laporan['id_pengaduan'], 4, '0', STR_PAD_LEFT);
+    $namaFasilitas = trim($laporan['nama_kategori'] . ' ' . $laporan['nama_ruangan']);
+    $pesan = $tipe === 'selesai'
+        ? $kode . ' - ' . $namaFasilitas . ' sudah diperbaiki.'
+        : $kode . ' - ' . $namaFasilitas . ': ' . trim((string)$alasan);
+
+    $insert = $pdo->prepare(
+        'INSERT INTO notifikasi (id_pelapor, id_pengaduan, tipe, judul, pesan)
+         VALUES (:id_pelapor, :id_pengaduan, :tipe, :judul, :pesan)'
+    );
+    $insert->execute([
+        ':id_pelapor' => $idPelapor,
+        ':id_pengaduan' => $idPengaduan,
+        ':tipe' => $tipe,
+        ':judul' => $judulPerTipe[$tipe],
+        ':pesan' => $pesan,
+    ]);
 }
 
 function ambil_pengaduan(PDO $pdo, int $idPengaduan): ?array {

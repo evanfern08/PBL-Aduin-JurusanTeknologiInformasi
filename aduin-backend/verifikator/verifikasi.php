@@ -66,6 +66,23 @@ try {
     }
 
     $pdo->beginTransaction();
+    $kunciLaporan = $pdo->prepare(
+        'SELECT p.id_pelapor, ' . sql_status_ui_case() . ' AS status_ui
+         FROM pengaduan p
+         LEFT JOIN penanganan_tugas pt ON pt.id_pengaduan = p.id_pengaduan
+         WHERE p.id_pengaduan = :id
+         FOR UPDATE OF p'
+    );
+    $kunciLaporan->execute([':id' => $idPengaduan]);
+    $laporanTerkunci = $kunciLaporan->fetch();
+    if (!$laporanTerkunci) {
+        $pdo->rollBack();
+        json_response(null, 'Pengaduan tidak ditemukan.', 404);
+    }
+    if ($laporanTerkunci['status_ui'] !== $syarat[$aksi]) {
+        $pdo->rollBack();
+        json_response(null, 'Status laporan telah berubah. Muat ulang daftar laporan.', 409);
+    }
 
     switch ($aksi) {
 
@@ -119,6 +136,7 @@ try {
                            WHERE id_pengaduan = :id")
                 ->execute([':v' => $idVerifikator, ':a' => $alasan, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Ditolak', 'Laporan ditolak: ' . $alasan);
+            buat_notifikasi($pdo, (int)$laporanTerkunci['id_pelapor'], $idPengaduan, 'dikembalikan', $alasan);
             $pesan = 'Laporan ditolak.';
             break;
 
@@ -131,10 +149,14 @@ try {
             break;
 
         case 'terima_hasil':
-            $pdo->prepare("UPDATE pengaduan SET status = 'Selesai', id_verifikator = :v WHERE id_pengaduan = :id")
-                ->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
+            $update = $pdo->prepare("UPDATE pengaduan SET status = 'Selesai', id_verifikator = :v
+                                     WHERE id_pengaduan = :id AND status = 'Diproses'");
+            $update->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Selesai',
                 'Hasil perbaikan diterima.' . ($alasan !== '' ? ' ' . $alasan : ''));
+            if ($update->rowCount() > 0) {
+                buat_notifikasi($pdo, (int)$laporanTerkunci['id_pelapor'], $idPengaduan, 'selesai');
+            }
             $pesan = 'Hasil perbaikan diterima. Laporan selesai.';
             break;
 
@@ -148,10 +170,14 @@ try {
             break;
 
         case 'selesai_pusat':
-            $pdo->prepare("UPDATE pengaduan SET status = 'Selesai', id_verifikator = :v WHERE id_pengaduan = :id")
-                ->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
+            $update = $pdo->prepare("UPDATE pengaduan SET status = 'Selesai', id_verifikator = :v
+                                     WHERE id_pengaduan = :id AND status = 'Diteruskan ke Pusat'");
+            $update->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Selesai',
                 'Penanganan di UPA PP Pusat selesai.' . ($alasan !== '' ? ' ' . $alasan : ''));
+            if ($update->rowCount() > 0) {
+                buat_notifikasi($pdo, (int)$laporanTerkunci['id_pelapor'], $idPengaduan, 'selesai');
+            }
             $pesan = 'Laporan ditandai selesai.';
             break;
     }
@@ -160,9 +186,10 @@ try {
 
     json_response(ambil_pengaduan($pdo, $idPengaduan), $pesan);
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    server_error($e, 'Gagal memperbarui status verifikasi.');
+    error_log('[ADUIN] Gagal memperbarui status verifikasi: ' . $e->getMessage());
+    json_response(null, 'Gagal memperbarui status verifikasi.', 500);
 }

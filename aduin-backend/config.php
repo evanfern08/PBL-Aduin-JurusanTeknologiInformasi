@@ -15,6 +15,7 @@ return [
     'db_name'  => getenv('ADUIN_DB_NAME') ?: 'postgres',
     'db_user'  => getenv('ADUIN_DB_USER') ?: 'postgres.fcobyapsxdkffpsqylgp',
     'db_pass'  => getenv('ADUIN_DB_PASS') !== false ? getenv('ADUIN_DB_PASS') : '@Rachmah1237',
+    'auth_secret' => getenv('ADUIN_AUTH_SECRET') ?: '',
 
     // Cloudinary (jika salah satu kosong, foto disimpan lokal di folder uploads/)
     'cloudinary_cloud_name' => 'v3xqfjax',

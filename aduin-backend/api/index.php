@@ -24,6 +24,7 @@ $path = ltrim(preg_replace('#^/api/#', '/', $path), '/');
    }
 
 $diizinkan = preg_match('#^(auth|master|pelapor|teknisi|verifikator|statistik|laporan)/[a-z_]+\.php$#', $path)
+          || preg_match('#^notifikasi(_baca(_semua)?)?\.php$#', $path)
           || $path === 'test_koneksi.php';
 $file = __DIR__ . '/../' . $path;
 
