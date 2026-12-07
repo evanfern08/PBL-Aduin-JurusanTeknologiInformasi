@@ -2240,6 +2240,54 @@ select.glass-input { cursor: pointer; }
   border-radius: 50%;
   display: inline-block;
 }
+
+@media (max-width: 560px) {
+  .content-header > div:first-child {
+    min-width: 0;
+  }
+
+  .header-title {
+    overflow-wrap: anywhere;
+  }
+
+  .header-actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .session-role-badge {
+    min-height: 38px;
+    padding: 8px 10px;
+    gap: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0;
+  }
+
+  .session-role-badge::after {
+    content: "Kajur";
+    font-size: 11px;
+  }
+
+  .session-role-badge .dot,
+  .session-role-badge::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex: 0 0 8px;
+  }
+
+  .session-role-badge.status-badge::before {
+    content: "";
+    display: inline-block;
+  }
+
+  .session-role-badge.status-badge {
+    min-height: 38px;
+    padding: 8px 10px;
+  }
+}
 /* ===== DROPDOWN INBOX REMINDER ===== */
 .inbox-wrapper {
   position: relative; /* Agar dropdown bisa menempel pada tombol */
