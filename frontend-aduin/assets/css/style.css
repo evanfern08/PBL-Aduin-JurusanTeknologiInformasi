@@ -2358,11 +2358,12 @@ select.glass-input { cursor: pointer; }
   }
 
   .toast-container {
-    left: 50%;
-    right: auto;
-    width: calc(100vw - 32px);
+    left: 16px;
+    right: 16px;
+    width: auto;
     max-width: 340px;
-    transform: translateX(-50%);
+    margin: 0 auto;
+    transform: none;
   }
 
   .toast > span {
@@ -2375,15 +2376,6 @@ select.glass-input { cursor: pointer; }
     overflow-wrap: anywhere;
   }
 
-  .inbox-dropdown {
-    position: fixed;
-    top: 72px;
-    right: auto;
-    left: 50%;
-    width: calc(100vw - 32px);
-    max-width: 320px;
-    transform: translateX(-50%);
-  }
 }
 /* ===== DROPDOWN INBOX REMINDER ===== */
 .inbox-wrapper {
@@ -2704,4 +2696,17 @@ select.glass-input { cursor: pointer; }
 .btn-export-word:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .inbox-dropdown {
+    position: fixed;
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: 320px;
+    margin: 0 auto;
+    transform: none;
+  }
 }
