@@ -2303,6 +2303,34 @@ select.glass-input { cursor: pointer; }
     min-height: 38px;
     padding: 8px 10px;
   }
+
+  .toast-container {
+    left: 50%;
+    right: auto;
+    width: calc(100vw - 32px);
+    max-width: 340px;
+    transform: translateX(-50%);
+  }
+
+  .toast > span {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toast > span > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .inbox-dropdown {
+    position: fixed;
+    top: 72px;
+    right: auto;
+    left: 50%;
+    width: calc(100vw - 32px);
+    max-width: 320px;
+    transform: translateX(-50%);
+  }
 }
 /* ===== DROPDOWN INBOX REMINDER ===== */
 .inbox-wrapper {
