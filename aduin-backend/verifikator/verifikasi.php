@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../koneksi.php';
 require_once __DIR__ . '/../fungsi.php';
+require_once __DIR__ . '/../notifikasi_helper.php';
 
 cors();
 require_method('POST');
@@ -119,6 +120,14 @@ try {
                            WHERE id_pengaduan = :id")
                 ->execute([':v' => $idVerifikator, ':a' => $alasan, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Ditolak', 'Laporan ditolak: ' . $alasan);
+            notif_buat(
+                $pdo,
+                (int)$p['id_pelapor'],
+                'Laporan dikembalikan',
+                'Laporan #' . $idPengaduan . ' dikembalikan. Alasan: ' . $alasan,
+                $idPengaduan,
+                'dikembalikan'
+            );
             $pesan = 'Laporan ditolak.';
             break;
 
@@ -135,6 +144,14 @@ try {
                 ->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Selesai',
                 'Hasil perbaikan diterima.' . ($alasan !== '' ? ' ' . $alasan : ''));
+            notif_buat(
+                $pdo,
+                (int)$p['id_pelapor'],
+                'Laporan selesai',
+                'Laporan #' . $idPengaduan . ' ' . $p['judul_laporan'] . ' telah selesai ditangani.',
+                $idPengaduan,
+                'selesai'
+            );
             $pesan = 'Hasil perbaikan diterima. Laporan selesai.';
             break;
 
@@ -144,6 +161,14 @@ try {
                            WHERE id_pengaduan = :id")
                 ->execute([':a' => $alasan, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Dalam Perbaikan', 'Hasil perbaikan ditolak: ' . $alasan);
+            notif_buat(
+                $pdo,
+                (int)$p['id_pelapor'],
+                'Perbaikan perlu dilanjutkan',
+                'Hasil perbaikan laporan #' . $idPengaduan . ' belum sesuai dan dikembalikan untuk diperbaiki. Catatan: ' . $alasan,
+                $idPengaduan,
+                'dikembalikan'
+            );
             $pesan = 'Hasil ditolak. Laporan dikembalikan ke teknisi untuk dikerjakan ulang.';
             break;
 
@@ -152,6 +177,14 @@ try {
                 ->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
             catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Selesai',
                 'Penanganan di UPA PP Pusat selesai.' . ($alasan !== '' ? ' ' . $alasan : ''));
+            notif_buat(
+                $pdo,
+                (int)$p['id_pelapor'],
+                'Laporan selesai',
+                'Laporan #' . $idPengaduan . ' ' . $p['judul_laporan'] . ' telah selesai ditangani.',
+                $idPengaduan,
+                'selesai'
+            );
             $pesan = 'Laporan ditandai selesai.';
             break;
     }

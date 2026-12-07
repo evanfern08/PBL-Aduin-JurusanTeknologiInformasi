@@ -31,6 +31,9 @@
       : (r.diverifikasi_oleh || r.nama_verifikator);
     const subWaktu = (waktu, keterangan) =>
       esc(A.tanggalJam(waktu)) + (keterangan ? '<br>' + esc(keterangan) : '');
+    const waktuProses = kembali
+      ? r.ditolak_at
+      : (r.diteruskan_ke_pusat_at || r.dalam_perbaikan_at);
 
     const langkah = [
       { label: 'Dikirim', sub: subWaktu(r.tanggal_lapor) },
@@ -38,19 +41,23 @@
         label: r.status_ui === 'Ditolak' ? 'Ditolak' : 'Diverifikasi',
         sub: status !== 'Menunggu Verifikasi'
           ? subWaktu(r.status_ui === 'Ditolak' ? (r.ditolak_at || waktuVerifikasi) : waktuVerifikasi,
-            namaVerifikator ? (r.status_ui === 'Ditolak' ? 'Ditolak oleh ' : 'oleh ') + namaVerifikator : '')
+            (r.status_ui === 'Ditolak' ? 'Ditolak oleh ' : 'oleh ') + (namaVerifikator || '-'))
           : '-',
       },
       {
         label: kembali ? 'Dikembalikan' : 'Diproses',
-        sub: subWaktu(
-          kembali ? r.ditolak_at : (r.dalam_perbaikan_at || r.diteruskan_ke_pusat_at),
-          kembali ? 'Dikembalikan ke Pelapor' : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi')
-        ),
+        sub: status !== 'Menunggu Verifikasi'
+          ? subWaktu(
+            waktuProses,
+            kembali
+              ? 'Ditolak oleh ' + (r.ditolak_oleh || r.diverifikasi_oleh || r.nama_verifikator || '-')
+              : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi')
+          )
+          : (r.nama_teknisi ? esc('Ditangani ' + r.nama_teknisi) : 'Ditangani Teknisi'),
       },
       {
         label: 'Selesai',
-        sub: status === 'Selesai' ? subWaktu(r.selesai_at || r.tanggal_status_terakhir) : '-',
+        sub: status === 'Selesai' ? subWaktu(r.selesai_at || r.tanggal_status_terakhir, 'Fasilitas normal') : 'Fasilitas normal',
       },
     ];
 
@@ -696,6 +703,11 @@
         await muatLaporan();
         renderDashboard();
         renderDaftar();
+        const idLaporanFokus = new URLSearchParams(window.location.search).get('laporan');
+        if (document.getElementById('reports-list') && /^[1-9]\d*$/.test(idLaporanFokus || '')) {
+          const laporanFokus = semuaLaporan.find((r) => r.id_pengaduan === Number(idLaporanFokus));
+          if (laporanFokus) bukaDetail(laporanFokus);
+        }
       } catch (err) {
         A.showToast(err.message, 'error');
         const tbody = document.getElementById('dashboard-reports');

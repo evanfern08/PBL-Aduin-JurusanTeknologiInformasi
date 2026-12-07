@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daftar notifikasi ADUIN.">
+  <title>Notifikasi - ADUIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261207120000">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+  <div class="notification-page-shell">
+    <header class="content-header">
+      <div>
+        <span class="header-breadcrumb">ADUIN / <strong>Notifikasi</strong></span>
+        <h1 class="header-title">Notifikasi</h1>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="index.html" data-notifikasi-back>Kembali</a>
+      </div>
+    </header>
+    <main class="content-body">
+      <section class="glass-card" data-notifikasi-page aria-label="Daftar notifikasi">
+        <div class="notification-page-toolbar">
+          <div data-notifikasi-tabs></div>
+          <button type="button" class="btn btn-ghost" data-notifikasi-mark-all>Tandai semua dibaca</button>
+        </div>
+        <div class="notification-full-list" data-notifikasi-list aria-live="polite"></div>
+        <nav class="notification-pagination" data-notifikasi-pagination aria-label="Halaman notifikasi"></nav>
+      </section>
+    </main>
+  </div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js?v=20261207120000"></script>
+  <script src="assets/js/app.js?v=20261207120000"></script>
+</body>
+</html>

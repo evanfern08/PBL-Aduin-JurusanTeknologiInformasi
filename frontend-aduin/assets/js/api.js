@@ -23,6 +23,10 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
   }
   function saveSession(profil) {
     const s = Object.assign({}, profil, { peran: ROLE_MAP[profil.role] || 'Pelapor' });
+    const sesiSaatIni = getSession();
+    if (!s.access_token && sesiSaatIni && sesiSaatIni.access_token) {
+      s.access_token = sesiSaatIni.access_token;
+    }
     localStorage.setItem(SESSION_KEY, JSON.stringify(s));
     return s;
   }
@@ -60,6 +64,10 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     }
 
     const opts = { method: method, headers: {}, credentials: 'same-origin' };
+    const session = getSession();
+    if (session && session.access_token) {
+      opts.headers.Authorization = 'Bearer ' + session.access_token;
+    }
     if (data instanceof FormData) {
       opts.body = data;
     } else if (data !== undefined && data !== null) {
@@ -121,15 +129,15 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
   }
   function tanggalPendek(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+    return d ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '-';
   }
   function tanggalPanjang(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+    return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '-';
   }
   function jamMenit(str) {
     const d = parseTanggal(str);
-    return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB' : '-';
+    return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':') + ' WIB' : '-';
   }
   function tanggalJam(str) {
     const d = parseTanggal(str);

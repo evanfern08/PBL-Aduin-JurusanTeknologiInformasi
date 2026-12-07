@@ -1,9 +1,4 @@
 <?php
-require_once __DIR__ . '/../koneksi.php';
-require_once __DIR__ . '/../fungsi.php';
-
-cors();
-require_method('POST');
 // Izin akses domain cross-origin (CORS)
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
@@ -18,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../koneksi.php';
 require_once __DIR__ . '/../fungsi.php';
+require_once __DIR__ . '/../auth_token.php';
 
 cors();
 require_method('POST');
@@ -68,6 +64,11 @@ try {
     if (!password_get_info($user['password'])['algo']) {
         $up = $pdo->prepare("UPDATE users SET password = :p WHERE id_user = :id");
         $up->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => $user['id_user']]);
+    }
+
+    $accessToken = aduin_buat_access_token((int)$profil['id_user'], (string)$profil['role']);
+    if ($accessToken !== null) {
+        $profil['access_token'] = $accessToken;
     }
 
     json_response($profil, 'Login berhasil.');
