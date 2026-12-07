@@ -126,11 +126,7 @@
       const aksi = l.status === 'Menunggu Verifikasi'
         ? '<div class="action-group"><button type="button" class="btn-icon btn-icon-success" data-aksi="approve" title="Setujui">✓</button>' +
           '<button type="button" class="btn-icon btn-icon-danger" data-aksi="reject" title="Tolak">✕</button></div>'
-        : '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span>' +
-          '<span class="cell-meta" style="display:block;margin-top:4px;">' +
-          (l.status_ui === 'Ditolak' ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
-          esc(l.ditolak_oleh || l.diverifikasi_oleh || l.nama_verifikator || '-') + ' · ' +
-          esc(A.tanggalJam(l.ditolak_at || l.diverifikasi_at || l.tanggal_verifikasi)) + '</span>';
+        : '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span>';
 
       tr.innerHTML =
         '<td><div class="cell-reporter"><div class="cell-avatar">' + esc(A.inisial(l.nama_pelapor)) + '</div><div>' +
@@ -265,7 +261,7 @@
       {
         label: 'Diverifikasi',
         sub: sudahDiputuskan
-          ? subWaktu(waktuVerifikasi, (ditolak ? 'Ditolak oleh ' : 'oleh ') + (namaVerifikator || '-'))
+          ? subWaktu(waktuVerifikasi, namaVerifikator && !ditolak ? 'oleh ' + namaVerifikator : '')
           : 'Validasi Kajur',
       },
       {
@@ -348,7 +344,6 @@
     ditolak: 'Ditolak',
   };
   let stateRiwayat = null;
-  let laporanFokusDibuka = false;
   let metaRiwayat = null;
   let draftRentang = { dari: '', sampai: '' };
   let nomorPermintaanRiwayat = 0;
@@ -682,10 +677,6 @@
         if (card) {
           card.classList.add('report-focus-highlight');
           requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-          if (!laporanFokusDibuka) {
-            laporanFokusDibuka = true;
-            window.bukaModalDetail(stateRiwayat.laporanId);
-          }
         }
       }
     }
@@ -839,10 +830,8 @@
     const waktuVerifikasi = ditolak
       ? (d.ditolak_at || d.diverifikasi_at || d.tanggal_verifikasi)
       : (d.diverifikasi_at || d.tanggal_verifikasi);
-    setText('detailVerifikasi', d.status_ui === 'Menunggu Verifikasi'
-      ? '-'
-      : (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
-        (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
+    setText('detailVerifikasi', (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
+      (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
     setText('detailTanggal', A.tanggalJam(d.tanggal_lapor));
     setText('detailDeskripsi', d.deskripsi || '-');
 

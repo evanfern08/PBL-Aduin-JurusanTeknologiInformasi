@@ -14,7 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../koneksi.php';
 require_once __DIR__ . '/../fungsi.php';
-require_once __DIR__ . '/../notifikasi_helper.php';
 
 cors();
 require_method('POST');
@@ -34,7 +33,7 @@ $judulLaporan = potong_teks($judulLaporan, 150);
 $fotoTersimpan = [];
 
 try {
-    $pelapor = ambil_user($pdo, $idPelapor, ['mahasiswa', 'dosen'], 'pelapor');
+    ambil_user($pdo, $idPelapor, ['mahasiswa', 'dosen'], 'pelapor');
 
     $cek = $pdo->prepare("SELECT (SELECT COUNT(*) FROM ruangan WHERE id_ruangan = :r) AS r,
                                  (SELECT COUNT(*) FROM kategori_fasilitas WHERE id_fasilitas = :f) AS f");
@@ -64,7 +63,6 @@ try {
     $idPengaduan = (int)$stmt->fetchColumn();
 
     catat_riwayat($pdo, $idPengaduan, $idPelapor, 'Menunggu Verifikasi', 'Laporan berhasil dikirim oleh pelapor.');
-    notif_laporan_baru($pdo, $idPengaduan, $judulLaporan, (string)$pelapor['nama']);
 
     $pdo->commit();
 

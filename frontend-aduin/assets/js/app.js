@@ -132,24 +132,6 @@
     });
   }
 
-  function initNotifikasi() {
-    if (!A.getSession() || (!document.querySelector('.content-header') && !document.querySelector('[data-notifikasi-page]'))) return;
-    if (window.ADUINNotifikasi) {
-      window.ADUINNotifikasi.init();
-      return;
-    }
-    if (document.querySelector('[data-aduin-notifikasi-script]')) return;
-
-    const script = document.createElement('script');
-    script.src = A.ROOT + 'assets/js/notifikasi.js?v=20261207120000';
-    script.dataset.aduinNotifikasiScript = 'true';
-    script.onload = () => {
-      if (window.ADUINNotifikasi) window.ADUINNotifikasi.init();
-    };
-    script.onerror = () => console.error('[ADUIN] Gagal memuat modul notifikasi.');
-    document.head.appendChild(script);
-  }
-
   /* ==========================================================================
      4. LOGIN & REGISTRASI
      ========================================================================== */
@@ -418,7 +400,6 @@
     if (A.getSession()) {
       terapkanProfilSidebar();
       initLogout();
-      initNotifikasi();
     }
     initPengaturanPage();
   });

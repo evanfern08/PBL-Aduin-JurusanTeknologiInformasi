@@ -6,7 +6,6 @@
  */
 
 $ADUIN = require __DIR__ . '/config.php';
-require_once __DIR__ . '/fungsi.php';
 
 try {
     $pdo = new PDO(
@@ -21,6 +20,17 @@ try {
     );
     $pdo->exec("SET TIME ZONE '" . $ADUIN['timezone'] . "'");
 } catch (PDOException $e) {
-    error_log('[ADUIN] Koneksi database gagal: ' . $e->getMessage());
-    json_response(null, 'Koneksi database gagal. Pastikan konfigurasi database dan ekstensi PDO PostgreSQL tersedia.', 500);
+    if (!headers_sent()) {
+        header('Access-Control-Allow-Origin: *');
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code(500);
+    }
+    echo json_encode([
+        'success' => false,
+        'message' => 'Koneksi database gagal. Periksa config.php (host, port, nama DB, user, password) '
+                   . 'dan pastikan ekstensi pdo_pgsql aktif di php.ini.'
+                   . ($ADUIN['debug'] ? ' Detail: ' . $e->getMessage() : ''),
+        'data'    => null,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
 }
