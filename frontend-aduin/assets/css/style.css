@@ -2167,6 +2167,59 @@ select.glass-input { cursor: pointer; }
   .form-card-clean,
   .profile-card-clean { padding: 20px 16px; }
   .input-clean-field { min-width: 0; }
+  .riwayat-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .riwayat-head > div {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .riwayat-title,
+  .riwayat-meta {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .riwayat-head > .status-pill {
+    flex: 0 0 auto;
+    order: -1;
+    white-space: nowrap;
+  }
+  .timeline-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .timeline {
+    min-width: 520px;
+  }
+  .task-body .card-title small {
+    float: none !important;
+    display: inline-block;
+    margin-left: 6px;
+  }
+  .task-body > p:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .task-body > p:first-of-type .status-pill {
+    float: none !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .task-history-header {
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+  .task-history-title-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .task-history-header > .status-badge {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }
 
 /* Layout Grid untuk Modal Detail Foto */
