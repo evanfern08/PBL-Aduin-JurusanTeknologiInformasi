@@ -36,23 +36,25 @@
     </aside>
 
     <div class="main-content">
-      <header class="content-header">
+      <header class="content-header report-list-header">
         <div>
           <span class="header-breadcrumb">Pelaporan fasilitas / <strong>Daftar Laporan</strong></span>
           <h1 class="header-title">Daftar Laporan</h1>
           <p class="header-subtitle">Lacak riwayat dan status laporan kerusakan yang sudah kamu kirim.</p>
         </div>
-        <div class="page-actions">
-          <label class="search-control">
-            <span class="sr-only">Cari laporan</span>
-            <input type="search" id="reportSearchInput" class="glass-input"
-              placeholder="Cari ID, judul, lokasi, atau kategori...">
-          </label>
-          <a href="laporan.html" class="btn btn-success">Buat Laporan Baru</a>
-        </div>
       </header>
       <main class="content-body">
-        <section class="glass-card" aria-labelledby="history-title">
+        <section class="glass-card report-history-card" aria-labelledby="history-title">
+          <p class="mobile-content-summary">Lacak riwayat dan status laporan kerusakan yang sudah kamu kirim.</p>
+          <div class="page-actions page-actions-in-card">
+            <label class="search-control">
+              <span class="sr-only">Cari laporan</span>
+              <input type="search" id="reportSearchInput" class="glass-input"
+                placeholder="Cari ID, judul, lokasi, atau kategori...">
+            </label>
+            <a href="laporan.html" class="btn btn-success">Buat Laporan Baru</a>
+          </div>
+          <div class="mobile-card-divider" aria-hidden="true"></div>
           <div class="card-header">
             <div>
               <h2 id="history-title" class="card-title">Riwayat laporan</h2>
