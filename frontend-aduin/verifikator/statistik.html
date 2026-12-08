@@ -194,26 +194,33 @@
             </div>
             <p class="filter-result filter-error hidden" id="statFilterError" role="alert"></p>
           </div>
-          <div class="report-filter-grid stat-extra-filter-grid">
-            <label class="filter-field">
-              <span class="form-label">Kategori</span>
-              <select id="statFilterCategory" class="glass-input">
-                <option value="">Semua kategori</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span class="form-label">Ruangan</span>
-              <select id="statFilterRoom" class="glass-input">
-                <option value="">Semua ruangan</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span class="form-label">Status</span>
-              <select id="statFilterStatus" class="glass-input">
-                <option value="">Semua status</option>
-              </select>
-            </label>
-          </div>
+          <details class="stat-advanced-filters" id="statAdvancedFilters">
+            <summary class="stat-advanced-toggle" id="statAdvancedToggle" aria-expanded="false"
+              aria-controls="statAdvancedFilterGrid">
+              <span><i class="fa-solid fa-filter" aria-hidden="true"></i> Filter lanjutan</span>
+              <i class="fa-solid fa-chevron-down stat-advanced-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="report-filter-grid stat-extra-filter-grid" id="statAdvancedFilterGrid">
+              <label class="filter-field">
+                <span class="form-label">Kategori</span>
+                <select id="statFilterCategory" class="glass-input">
+                  <option value="">Semua kategori</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span class="form-label">Ruangan</span>
+                <select id="statFilterRoom" class="glass-input">
+                  <option value="">Semua ruangan</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span class="form-label">Status</span>
+                <select id="statFilterStatus" class="glass-input">
+                  <option value="">Semua status</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <p class="filter-result" id="statFilterResult" aria-live="polite"></p>
         </section>
 

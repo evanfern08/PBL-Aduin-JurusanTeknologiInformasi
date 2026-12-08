@@ -721,6 +721,22 @@
         const error = $('statFilterError');
         const ringkasanRentang = $('statRangeSummary');
         const tombolPreset = [...document.querySelectorAll('[data-stat-preset]')];
+        const advancedFilters = $('statAdvancedFilters');
+        const advancedToggle = $('statAdvancedToggle');
+        if (advancedFilters && advancedToggle) {
+            const syncAdvancedExpanded = () => {
+                advancedToggle.setAttribute('aria-expanded', advancedFilters.open ? 'true' : 'false');
+            };
+            const desktopFilters = window.matchMedia('(min-width: 993px)');
+            const syncAdvancedVisibility = () => {
+                advancedFilters.open = desktopFilters.matches;
+                syncAdvancedExpanded();
+            };
+            advancedFilters.addEventListener('toggle', syncAdvancedExpanded);
+            if (desktopFilters.addEventListener) desktopFilters.addEventListener('change', syncAdvancedVisibility);
+            else desktopFilters.addListener(syncAdvancedVisibility);
+            syncAdvancedVisibility();
+        }
         const formatTanggalRingkasan = (iso) => {
             const tanggal = tanggalUtc(iso);
             return String(tanggal.getUTCDate()).padStart(2, '0') + ' ' +
