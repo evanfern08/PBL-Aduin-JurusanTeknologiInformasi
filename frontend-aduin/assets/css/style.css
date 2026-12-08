@@ -2757,15 +2757,17 @@ select.glass-input { cursor: pointer; }
   .main-content.has-sidebar-toggle .content-header,
   .main-content.has-sidebar-toggle .page-header {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     position: relative;
     top: auto;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: 68px 16px 16px;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px 10px 68px;
     background: transparent;
     border-bottom: 0;
     box-shadow: none;
@@ -2775,8 +2777,9 @@ select.glass-input { cursor: pointer; }
 
   .content-header > div:first-child,
   .page-header > div:first-child {
+    flex: 1 1 auto;
     min-width: 0;
-    width: 100%;
+    width: auto;
   }
 
   .content-header .header-subtitle,
@@ -2784,14 +2787,20 @@ select.glass-input { cursor: pointer; }
 
   .header-breadcrumb {
     display: block;
-    line-height: 1.4;
+    overflow: hidden;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .header-title,
   .page-title {
-    margin-top: 8px;
+    display: block;
+    overflow: hidden;
+    margin-top: 3px;
     line-height: 1.25;
-    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .content-header > .header-actions,
@@ -2800,9 +2809,8 @@ select.glass-input { cursor: pointer; }
   .page-header > .header-actions,
   .page-header > .session-badge,
   .page-header > .status-badge {
-    position: absolute;
-    top: 12px;
-    right: 16px;
+    position: static;
+    flex: 0 0 auto;
     margin: 0;
   }
 
@@ -2810,6 +2818,8 @@ select.glass-input { cursor: pointer; }
   .page-header > .header-actions {
     display: flex;
     align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
 
   .content-body {
@@ -2842,10 +2852,27 @@ select.glass-input { cursor: pointer; }
 
   .mobile-content-summary {
     display: block;
-    margin: 0 0 16px;
+    margin: 0;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.55;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] > .card-header {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] .filter-result {
+    margin: 0;
   }
 
   .mobile-intro-card {
@@ -2879,9 +2906,10 @@ select.glass-input { cursor: pointer; }
 
   .mobile-card-divider {
     display: block;
-    margin: 4px 0 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #f1f5f9;
   }
 
   .page-actions-in-card {
@@ -2889,7 +2917,7 @@ select.glass-input { cursor: pointer; }
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 12px;
+    gap: 16px;
     margin: 0;
   }
 
@@ -2903,17 +2931,12 @@ select.glass-input { cursor: pointer; }
     text-align: center;
   }
 
-  .content-body > section[aria-labelledby="history-title"] > .card-header {
-    margin-bottom: 12px;
-  }
-
   .content-body > section[aria-labelledby="history-title"] .filter-pills,
   .report-filter-bar .filter-pills {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     max-width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   .content-body > section[aria-labelledby="history-title"] .filter-pill,
