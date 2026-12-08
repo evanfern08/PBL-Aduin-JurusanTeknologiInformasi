@@ -7,7 +7,7 @@
  * Jika tidak diatur, nilai default di bawah yang dipakai.
  */
 
-// ini gimana
+// itu aja s
 
 return [
     'db_host'  => getenv('ADUIN_DB_HOST') ?: 'aws-0-ap-northeast-2.pooler.supabase.com',
@@ -32,17 +32,10 @@ return [
     // Batas unggahan foto.
     'max_foto_bytes'   => 10 * 1024 * 1024,
     'max_foto_pengaduan' => 5,
-    //
     // SMTP untuk kirim OTP email. Isi lewat Environment Variables (jangan tulis password di sini).
     'smtp_host' => getenv('ADUIN_SMTP_HOST') ?: 'smtp-relay.brevo.com',
     'smtp_port' => getenv('ADUIN_SMTP_PORT') ?: '587',
-<<<<<<< HEAD
-    'smtp_user' => getenv('ADUIN_SMTP_USER') ?: '',
-    'smtp_pass' => getenv('ADUIN_SMTP_PASS') ?: '',
-    'smtp_from' => getenv('ADUIN_SMTP_FROM') ?: '',
-=======
     'smtp_user' => getenv('ADUIN_SMTP_USER') ?: 'c677b1001@smtp-brevo.com',
     'smtp_pass' => getenv('ADUIN_SMTP_PASS') ?: 'xsmtpsib-943381b3fc155aff5e461e75489666ad0dc3a244ba4f4a64ce1cc218afdae28d-9ZBGTlETTGpWUsSB',
     'smtp_from' => getenv('ADUIN_SMTP_FROM') ?: 'aduinpbl@gmail.com',
->>>>>>> d45c8b1d05c1be852f16361dcb7f2007bda0703b
 ];

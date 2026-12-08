@@ -25,12 +25,33 @@
     const status = A.statusUntukPelapor(r.status_ui);
     const kembali = status === 'Dikembalikan ke Pelapor';
     const aktif = status === 'Menunggu Verifikasi' ? 0 : status === 'Selesai' ? 3 : 2;
+    const waktuVerifikasi = r.diverifikasi_at || r.tanggal_verifikasi;
+    const namaVerifikator = r.status_ui === 'Ditolak'
+      ? (r.ditolak_oleh || r.diverifikasi_oleh || r.nama_verifikator)
+      : (r.diverifikasi_oleh || r.nama_verifikator);
+    const subWaktu = (waktu, keterangan) =>
+      esc(A.tanggalJam(waktu)) + (keterangan ? '<br>' + esc(keterangan) : '');
 
     const langkah = [
-      { label: 'Dikirim', sub: A.tanggalPendek(r.tanggal_lapor) },
-      { label: 'Diverifikasi', sub: status !== 'Menunggu Verifikasi' ? A.tanggalPendek(r.tanggal_verifikasi) : '-' },
-      { label: kembali ? 'Dikembalikan' : 'Diproses', sub: kembali ? 'Dikembalikan ke Pelapor' : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi') },
-      { label: 'Selesai', sub: status === 'Selesai' ? A.tanggalPendek(r.tanggal_status_terakhir) : '-' },
+      { label: 'Dikirim', sub: subWaktu(r.tanggal_lapor) },
+      {
+        label: r.status_ui === 'Ditolak' ? 'Ditolak' : 'Diverifikasi',
+        sub: status !== 'Menunggu Verifikasi'
+          ? subWaktu(r.status_ui === 'Ditolak' ? (r.ditolak_at || waktuVerifikasi) : waktuVerifikasi,
+            namaVerifikator ? (r.status_ui === 'Ditolak' ? 'Ditolak oleh ' : 'oleh ') + namaVerifikator : '')
+          : '-',
+      },
+      {
+        label: kembali ? 'Dikembalikan' : 'Diproses',
+        sub: subWaktu(
+          kembali ? r.ditolak_at : (r.dalam_perbaikan_at || r.diteruskan_ke_pusat_at),
+          kembali ? 'Dikembalikan ke Pelapor' : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi')
+        ),
+      },
+      {
+        label: 'Selesai',
+        sub: status === 'Selesai' ? subWaktu(r.selesai_at || r.tanggal_status_terakhir) : '-',
+      },
     ];
 
     const nodes = langkah.map(function (l, i) {
@@ -38,7 +59,7 @@
       const sedang = i === aktif && status !== 'Selesai';
       const cls = status === 'Selesai' ? ' success' : tercapai ? ' done' : sedang ? ' active' : '';
       return '<div class="timeline-node' + cls + '"><div class="timeline-dot">' + (tercapai ? '✓' : i + 1) +
-        '</div><span class="timeline-caption">' + esc(l.label) + '</span><span class="timeline-sub">' + esc(l.sub) + '</span></div>';
+        '</div><span class="timeline-caption">' + esc(l.label) + '</span><span class="timeline-sub">' + l.sub + '</span></div>';
     }).join('');
 
     return '<div class="timeline-wrap"><p class="timeline-label">PROGRES LAPORAN</p><div class="timeline">' + nodes + '</div></div>';
@@ -123,6 +144,14 @@
       document.body.append(modal);
     }
     const s = A.statusUntukPelapor(r.status_ui);
+    const ditolak = r.status_ui === 'Ditolak';
+    const sudahDiputuskan = r.status_ui !== 'Menunggu Verifikasi';
+    const waktuVerifikasi = ditolak
+      ? (r.ditolak_at || r.diverifikasi_at || r.tanggal_verifikasi)
+      : (r.diverifikasi_at || r.tanggal_verifikasi);
+    const namaVerifikator = ditolak
+      ? (r.ditolak_oleh || r.diverifikasi_oleh || r.nama_verifikator)
+      : (r.diverifikasi_oleh || r.nama_verifikator);
     modal.innerHTML =
       '<div class="modal-box" style="max-width:560px;max-height:90vh;overflow:auto;">' +
       '<div class="modal-header"><div><h3 class="modal-title">' + esc(r.judul_laporan) + '</h3>' +
@@ -131,6 +160,10 @@
       '<div class="modal-body" style="font-size:13px;">' +
       '<p><strong>Kategori:</strong> ' + esc(r.nama_kategori) + '</p>' +
       '<p><strong>Status:</strong> <span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></p>' +
+      (sudahDiputuskan
+        ? '<p><strong>' + (ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:') + '</strong> ' +
+          esc(namaVerifikator || '-') + ' · ' + esc(A.tanggalJam(waktuVerifikasi)) + '</p>'
+        : '') +
       '<p><strong>Dilaporkan:</strong> ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
       '<p><strong>Deskripsi:</strong> ' + esc(r.deskripsi) + '</p>' +
       (r.alasan_penolakan ? '<p style="color:#b91c1c;"><strong>Alasan dikembalikan:</strong> ' + esc(r.alasan_penolakan) + '</p>' : '') +
@@ -379,8 +412,8 @@
     selKat.innerHTML = '<option value="">Pilih kategori</option>' +
       kategori.map((k) => '<option value="' + k.id_fasilitas + '">' + esc(k.nama_kategori) + '</option>').join('');
 
-    jadikanDapatDicari(selRuang, 'Cari ruangan...');
-    jadikanDapatDicari(selKat, 'Cari kategori...');
+    jadikanDapatDicari(selRuang, 'Cari lokasi, misalnya ruang kelas...');
+    jadikanDapatDicari(selKat, 'Cari fasilitas, misalnya AC, kursi...');
   }
 
   /* ------------------------------------------------------------------
@@ -663,10 +696,6 @@
         await muatLaporan();
         renderDashboard();
         renderDaftar();
-        // Dari halaman Notifikasi: daftar_laporan.html?laporan=ID -> langsung buka detail
-        const idBuka = Number(new URLSearchParams(window.location.search).get('laporan'));
-        const target = idBuka > 0 ? semuaLaporan.find((r) => r.id_pengaduan === idBuka) : null;
-        if (target) bukaDetail(target);
       } catch (err) {
         A.showToast(err.message, 'error');
         const tbody = document.getElementById('dashboard-reports');
