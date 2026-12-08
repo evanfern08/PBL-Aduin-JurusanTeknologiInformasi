@@ -101,9 +101,14 @@
               <button type="button" class="filter-pill" data-filter="Ditolak" aria-pressed="false">Ditolak</button>
             </div>
             <div class="report-filter-control" id="reportFilterControl">
-              <button type="button" class="report-filter-toggle" id="btnDateFilter" aria-label="Filter tanggal" title="Filter tanggal"
+              <button type="button" class="report-filter-toggle" id="btnDateFilter" aria-label="Filter tanggal" title="Filter"
                 aria-controls="dateFilterPanel" aria-expanded="false">
-                <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 6h16M7 12h10m-7 6h4" />
+                  <circle cx="8" cy="6" r="2" />
+                  <circle cx="15" cy="12" r="2" />
+                  <circle cx="12" cy="18" r="2" />
+                </svg>
                 <span class="report-filter-dot" id="dateFilterDot" aria-hidden="true"></span>
               </button>
               <div class="report-date-panel hidden" id="dateFilterPanel" role="dialog" aria-labelledby="dateFilterTitle">
@@ -154,7 +159,7 @@
   </div>
   <!-- MODAL DETAIL PENGADUAN -->
   <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupMod()">
-    <div class="modal-box modal-box-scroll report-detail-modal modal-detail-compact" onclick="event.stopPropagation()">
+    <div class="modal-box modal-box-scroll report-detail-modal" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="detailJudul">Judul Laporan</h3>
@@ -162,39 +167,39 @@
         </div>
         <button type="button" class="modal-close" onclick="tutupDetail()">✕</button>
       </div>
-      <div class="modal-body modal-detail-body">
-        <div class="modal-detail-meta">
-          <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
-          <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
-          <p><strong>Kategori:</strong> <span id="detailKategori">-</span></p>
-          <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
-          <p id="detailVerifikasi">-</p>
-          <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
-        </div>
-        <div class="modal-detail-description">
+      <div class="modal-body" style="font-size: 13px;">
+        <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
+        <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
+        <p><strong>Kategori:</strong> <span id="detailKategori">-</span></p>
+        <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
+        <p id="detailVerifikasi">-</p>
+        <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
+        <div style="margin-top: 12px; padding: 12px; background: #f8fafc; border-radius: 8px;">
           <strong>Deskripsi:</strong><br>
           <span id="detailDeskripsi">-</span>
         </div>
         <!-- UNTUK FOTO (galeri multi foto) -->
         <div id="detailFotoContainer" style="display:none; margin-top:12px;">
           <strong>Foto Bukti Kerusakan:</strong>
-          <div id="detailFotoGrid" class="gallery-thumb-grid modal-detail-photo-grid"></div>
+          <div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%; margin-top:8px;"></div>
         </div>
         
         <!-- hasil kerja teknisi -->
-        <div id="detailHasil" class="modal-detail-result" style="display:none;"></div>
+        <div id="detailHasil"
+          style="display:none; margin-top:12px; padding:12px; background:#fffbeb; border-radius:8px;"></div>
 
         <!-- riwayat perubahan status -->
-        <div class="modal-detail-history">
+        <div style="margin-top:14px;">
           <strong>Riwayat Perubahan Status</strong>
-          <div id="detailChangeLog" class="modal-detail-changelog"></div>
+          <div id="detailChangeLog" style="margin-top:8px;"></div>
         </div>
       </div>
-      <div class="modal-footer" id="detailFooter" style="display:none;">
-        <p class="modal-detail-footer-note">
+      <div class="modal-footer" id="detailFooter"
+        style="display:none; margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+        <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
           Laporan ini ditangani UPA PP Pusat. Ubah status setelah penanganan di pusat selesai.
         </p>
-        <button type="button" id="btnSelesaiPusat" class="btn btn-success modal-detail-footer-action">
+        <button type="button" id="btnSelesaiPusat" class="btn btn-success" style="width:100%;">
           <i class="fa-solid fa-check"></i> Tandai Selesai (UPA PP Pusat)
         </button>
       </div>

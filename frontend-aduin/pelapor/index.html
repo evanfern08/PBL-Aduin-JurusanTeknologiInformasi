@@ -59,23 +59,18 @@
     </aside>
 
     <div class="main-content">
-      <header class="content-header pelapor-page-header">
+      <header class="content-header">
         <div>
           <span class="header-breadcrumb">Pelaporan fasilitas / <strong>Dashboard</strong></span>
           <h1 class="header-title">Dashboard Pelapor</h1>
           <p class="header-subtitle">Pantau status laporan fasilitas yang kamu kirim.</p>
         </div>
-        <div class="pelapor-header-actions">
-          <span class="status-badge status-badge-success">Pelapor aktif</span>
-          <a href="laporan.html" class="btn btn-success">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            <span>Buat Laporan Baru</span>
-          </a>
-        </div>
+        <span class="status-badge status-badge-success">Pelapor aktif</span>
       </header>
 
       <main class="content-body">
-        <section aria-labelledby="welcome-title">
+        <section class="mobile-intro-card" aria-labelledby="welcome-title">
+          <p class="mobile-content-summary">Pantau status laporan fasilitas yang kamu kirim.</p>
           <h2 id="welcome-title" class="card-title">Selamat datang, <span data-profile-first-name>Rachmah</span></h2>
           <p class="text-muted">Ringkasan laporan fasilitasmu akan selalu diperbarui di sini.</p>
         </section>
@@ -109,6 +104,10 @@
               <h2 id="new-report-title" class="card-title">Ada fasilitas yang rusak?</h2>
               <p class="card-subtitle">Laporkan kerusakan agar tim fasilitas dapat segera menindaklanjuti.</p>
             </div>
+            <a href="laporan.html" class="btn btn-success">
+              <span aria-hidden="true">+</span>
+              <span>Buat Laporan Baru</span>
+            </a>
           </div>
         </section>
 
