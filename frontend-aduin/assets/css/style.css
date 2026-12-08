@@ -2749,6 +2749,7 @@ select.glass-input { cursor: pointer; }
   .page-header,
   .main-content.has-sidebar-toggle .content-header,
   .main-content.has-sidebar-toggle .page-header {
+<<<<<<< HEAD
     position: sticky;
     top: 0;
     z-index: 20;
@@ -2772,6 +2773,32 @@ select.glass-input { cursor: pointer; }
     min-width: 0;
     width: auto;
     flex: 1 1 0%;
+=======
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    top: auto;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px 10px 68px;
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .content-header > div:first-child,
+  .page-header > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
   }
 
   .content-header .header-subtitle,
@@ -2785,15 +2812,29 @@ select.glass-input { cursor: pointer; }
 
   .header-breadcrumb {
     display: block;
+<<<<<<< HEAD
     line-height: 1.4;
     overflow-wrap: anywhere;
+=======
+    overflow: hidden;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
   }
 
   .header-title,
   .page-title {
+<<<<<<< HEAD
     margin-top: 2px;
+=======
+    display: block;
+    overflow: hidden;
+    margin-top: 3px;
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
     line-height: 1.25;
-    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .content-header > .header-actions,
@@ -2802,6 +2843,11 @@ select.glass-input { cursor: pointer; }
   .page-header > .header-actions,
   .page-header > .session-badge,
   .page-header > .status-badge {
+<<<<<<< HEAD
+=======
+    position: static;
+    flex: 0 0 auto;
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
     margin: 0;
     flex: 0 1 auto;
     max-width: 45%;
@@ -2811,8 +2857,13 @@ select.glass-input { cursor: pointer; }
   .page-header > .header-actions {
     display: flex;
     align-items: center;
+<<<<<<< HEAD
     flex: 0 0 auto;
     max-width: 48%;
+=======
+    gap: 8px;
+    min-width: 0;
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
   }
 
   .content-body {
@@ -2845,10 +2896,27 @@ select.glass-input { cursor: pointer; }
 
   .mobile-content-summary {
     display: block;
-    margin: 0 0 16px;
+    margin: 0;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.55;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] > .card-header {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .content-body > section[aria-labelledby="history-title"] .filter-result {
+    margin: 0;
   }
 
   .mobile-intro-card {
@@ -2882,9 +2950,10 @@ select.glass-input { cursor: pointer; }
 
   .mobile-card-divider {
     display: block;
-    margin: 4px 0 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #f1f5f9;
   }
 
   .page-actions-in-card {
@@ -2892,7 +2961,7 @@ select.glass-input { cursor: pointer; }
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 12px;
+    gap: 16px;
     margin: 0;
   }
 
@@ -2906,6 +2975,7 @@ select.glass-input { cursor: pointer; }
     text-align: center;
   }
 
+<<<<<<< HEAD
   .page-actions-in-card .btn::before {
     content: "+";
   }
@@ -2914,13 +2984,14 @@ select.glass-input { cursor: pointer; }
     margin-bottom: 12px;
   }
 
+=======
+>>>>>>> 6cbc9b7912183a856170fef33a5dfff356fbca65
   .content-body > section[aria-labelledby="history-title"] .filter-pills,
   .report-filter-bar .filter-pills {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     max-width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   .content-body > section[aria-labelledby="history-title"] .filter-pill,
