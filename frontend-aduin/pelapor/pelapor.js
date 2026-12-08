@@ -696,6 +696,10 @@
         await muatLaporan();
         renderDashboard();
         renderDaftar();
+        // Dari halaman Notifikasi: daftar_laporan.html?laporan=ID -> langsung buka detail
+        const idBuka = Number(new URLSearchParams(window.location.search).get('laporan'));
+        const target = idBuka > 0 ? semuaLaporan.find((r) => r.id_pengaduan === idBuka) : null;
+        if (target) bukaDetail(target);
       } catch (err) {
         A.showToast(err.message, 'error');
         const tbody = document.getElementById('dashboard-reports');
