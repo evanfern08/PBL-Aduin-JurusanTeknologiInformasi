@@ -2756,12 +2756,16 @@ select.glass-input { cursor: pointer; }
   .page-header,
   .main-content.has-sidebar-toggle .content-header,
   .main-content.has-sidebar-toggle .page-header {
+    display: flex;
+    flex-direction: column;
     position: relative;
     top: auto;
     min-width: 0;
-    align-items: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
     justify-content: flex-start;
-    padding: 68px 16px 12px;
+    padding: 68px 16px 16px;
     background: transparent;
     border-bottom: 0;
     box-shadow: none;
@@ -2816,7 +2820,13 @@ select.glass-input { cursor: pointer; }
     gap: 16px;
   }
 
-  .content-body > *,
+  .content-body > * {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin-block: 0;
+  }
+
   .settings-content > * {
     min-width: 0;
   }
@@ -2846,6 +2856,25 @@ select.glass-input { cursor: pointer; }
     border-radius: 24px;
     background: rgba(255, 255, 255, 0.9);
     box-shadow: var(--shadow-md);
+  }
+
+  .mobile-control-card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-md);
+  }
+
+  .technician-history-controls > p {
+    margin-bottom: 12px !important;
+  }
+
+  .technician-history-controls > div {
+    flex-wrap: wrap;
+    margin-bottom: 0 !important;
   }
 
   .mobile-card-divider {
