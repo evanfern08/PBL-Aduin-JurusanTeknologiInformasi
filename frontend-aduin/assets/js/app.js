@@ -1,4 +1,3 @@
-// sudah ada php mailernya
 /**
  * app.js - ADUIN: fungsi global semua halaman
  * (sidebar responsif, login, registrasi, profil di sidebar, halaman Pengaturan).
@@ -169,12 +168,6 @@
           A.showToast('Login berhasil sebagai ' + s.peran + '!', 'success');
           setTimeout(() => { window.location.href = A.ROOT + A.HOME[s.peran]; }, 500);
         } catch (err) {
-          if (err.status === 403 && err.data && err.data.perlu_verifikasi) {
-            sessionStorage.setItem('aduin_pending_email', err.data.email);
-            API.post('auth/otp.php', { aksi: 'kirim', email: err.data.email }).catch(function () {});
-            window.location.href = 'register.html#otp';
-            return;
-          }
           tampilkanAlert(err.message);
           setLoading(loginForm, false);
         }
@@ -183,32 +176,6 @@
 
     const registerForm = document.getElementById('registerForm');
     if (registerForm) {
-      const otpForm = document.getElementById('otpForm');
-      const PENDING_KEY = 'aduin_pending_email';
-      let timerJeda = null;
-
-      function mulaiJeda(detik) {
-        const btn = document.getElementById('otpKirimUlang');
-        clearInterval(timerJeda);
-        let sisa = detik;
-        btn.disabled = true; btn.textContent = 'Kirim ulang (' + sisa + 's)';
-        timerJeda = setInterval(() => {
-          sisa--;
-          if (sisa <= 0) { clearInterval(timerJeda); btn.disabled = false; btn.textContent = 'Kirim ulang'; }
-          else btn.textContent = 'Kirim ulang (' + sisa + 's)';
-        }, 1000);
-      }
-
-      function tampilkanOtp(email) {
-        sessionStorage.setItem(PENDING_KEY, email);
-        document.getElementById('otpEmailLabel').textContent = email;
-        registerForm.classList.add('hidden');
-        otpForm.classList.remove('hidden');
-        document.getElementById('alertBox').classList.add('hidden');
-        document.getElementById('otpKode').focus();
-        mulaiJeda(60);
-      }
-
       registerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const data = {
@@ -223,44 +190,14 @@
 
         setLoading(registerForm, true, 'Mendaftar...');
         try {
-          await API.post('auth/register.php', data);              // register.php TIDAK diubah
-          try { await API.post('auth/otp.php', { aksi: 'kirim', email: data.email }); }
-          catch (e2) { A.showToast('Email gagal dikirim, tekan "Kirim ulang".', 'error'); }
-          setLoading(registerForm, false);
-          tampilkanOtp(data.email);
-        } catch (err) {
-          tampilkanAlert(err.message);
-          setLoading(registerForm, false);
-        }
-      });
-
-      otpForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const kode = document.getElementById('otpKode').value.replace(/\D/g, '');
-        if (kode.length !== 6) { tampilkanAlert('Masukkan 6 digit kode OTP.'); return; }
-        setLoading(otpForm, true, 'Memeriksa...');
-        try {
-          await API.post('auth/otp.php', { aksi: 'verifikasi', email: sessionStorage.getItem(PENDING_KEY), kode: kode });
-          sessionStorage.removeItem(PENDING_KEY);
-          A.showToast('Email terverifikasi! Silakan login.', 'success');
+          await API.post('auth/register.php', data);
+          A.showToast('Pendaftaran berhasil! Silakan login.', 'success');
           setTimeout(() => { window.location.href = 'login.html'; }, 1000);
         } catch (err) {
           tampilkanAlert(err.message);
-          setLoading(otpForm, false);
+          setLoading(registerForm, false);
         }
       });
-
-      document.getElementById('otpKirimUlang').addEventListener('click', async () => {
-        try {
-          await API.post('auth/otp.php', { aksi: 'kirim', email: sessionStorage.getItem(PENDING_KEY) });
-          A.showToast('Kode baru telah dikirim.', 'success');
-          mulaiJeda(60);
-        } catch (err) { tampilkanAlert(err.message); }
-      });
-
-      if (location.hash === '#otp' && sessionStorage.getItem(PENDING_KEY)) {
-        tampilkanOtp(sessionStorage.getItem(PENDING_KEY));
-      }
     }
   }
 
@@ -272,6 +209,7 @@
       ['Dashboard', 'pelapor/index.html', 'fa-solid fa-border-all'],
       ['Buat Laporan', 'pelapor/laporan.html', 'fa-solid fa-plus'],
       ['Daftar Laporan', 'pelapor/daftar_laporan.html', 'fa-solid fa-clipboard-list'],
+      ['Notifikasi', 'pelapor/notifikasi.html', 'fa-solid fa-bell'],
       ['Pengaturan', 'pengaturan.html', 'fa-solid fa-gear'],
     ],
     Verifikator: [

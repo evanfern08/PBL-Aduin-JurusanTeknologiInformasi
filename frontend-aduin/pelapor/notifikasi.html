@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Notifikasi perkembangan status laporan fasilitas ADUIN.">
+  <title>Notifikasi - ADUIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-wrapper">
+    <aside class="sidebar-blue" id="sidebarBlue">
+      <div class="sidebar-top">
+        <a href="index.html" class="sidebar-brand" aria-label="ADUIN, kembali ke dashboard">
+          <span class="sidebar-brand-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
+          <span><span class="sidebar-brand-title">ADUIN</span><span class="sidebar-brand-subtitle">Facility Reporting</span></span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Menu utama">
+          <a href="index.html" class="nav-link"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Dashboard</span></a>
+          <a href="laporan.html" class="nav-link"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Buat Laporan</span></a>
+          <a href="daftar_laporan.html" class="nav-link"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Daftar Laporan</span></a>
+          <a href="notifikasi.html" class="nav-link active" aria-current="page"><i class="fa-solid fa-bell" aria-hidden="true"></i><span>Notifikasi</span></a>
+          <a href="../pengaturan.html?role=pelapor" class="nav-link"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Pengaturan</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user-card">
+          <span data-profile-initials class="user-avatar-sm" aria-hidden="true">RN</span>
+          <div class="sidebar-user-info"><p data-profile-name class="sidebar-user-name">Rachmah Nur Chotimah</p><p class="sidebar-user-role">Mahasiswa</p></div>
+        </div>
+        <a href="../login.html" class="btn-logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>Keluar</span></a>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="content-header">
+        <div>
+          <span class="header-breadcrumb">Pelaporan fasilitas / <strong>Notifikasi</strong></span>
+          <h1 class="header-title">Notifikasi</h1>
+          <p class="header-subtitle">Pantau kabar terbaru: laporanmu disetujui, diproses, atau sudah selesai.</p>
+        </div>
+      </header>
+      <main class="content-body">
+        <section class="glass-card" aria-labelledby="notif-title">
+          <div class="card-header notif-toolbar">
+            <div>
+              <h2 id="notif-title" class="card-title">Pemberitahuan laporan</h2>
+              <p id="notif-summary" class="card-subtitle" aria-live="polite">Memuat...</p>
+            </div>
+            <button type="button" id="btnTandaiSemua" class="btn btn-ghost" disabled>Tandai semua dibaca</button>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter notifikasi">
+            <button type="button" data-notif-filter="semua" class="filter-pill active" aria-pressed="true">Semua</button>
+            <button type="button" data-notif-filter="belum" class="filter-pill" aria-pressed="false">Belum dibaca</button>
+            <button type="button" data-notif-filter="disetujui" class="filter-pill" aria-pressed="false">Disetujui</button>
+            <button type="button" data-notif-filter="diproses" class="filter-pill" aria-pressed="false">Diproses</button>
+            <button type="button" data-notif-filter="selesai" class="filter-pill" aria-pressed="false">Selesai</button>
+            <button type="button" data-notif-filter="dikembalikan" class="filter-pill" aria-pressed="false">Dikembalikan</button>
+          </div>
+        </section>
+        <section id="notif-list" class="notif-list" aria-label="Daftar notifikasi" aria-live="polite"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/notifikasi_pelapor.js"></script>
+</body>
+</html>
