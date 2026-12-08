@@ -92,7 +92,7 @@
   </div>
     <!-- MODAL DETAIL PENGADUAN -->
 <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupDetail()">
-  <div class="modal-box modal-box-scroll" onclick="event.stopPropagation()">
+  <div class="modal-box modal-box-scroll modal-detail-compact" onclick="event.stopPropagation()">
 
     <!-- HEADER (sticky, shrink-0) -->
     <div class="modal-header">
@@ -104,12 +104,12 @@
     </div>
 
     <!-- BODY (scroll independen) -->
-    <div class="modal-body" style="font-size: 13px;">
-      <div>
-        <p style="margin: 0 0 6px;"><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
-        <p style="margin: 0 0 6px;"><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
-        <p style="margin: 0 0 6px;"><strong>Status:</strong> <span id="detailStatus">-</span></p>
-        <p style="margin: 0;"><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
+    <div class="modal-body modal-detail-body">
+      <div class="modal-detail-meta">
+        <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
+        <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
+        <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
+        <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
       </div>
 
       <!-- FOTO SEBELUM (dari pelapor) -->
@@ -125,15 +125,15 @@
       </div>
 
       <!-- CATATAN TEKNISI -->
-      <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
-        <span class="detail-section-label" style="margin-bottom: 4px;">Catatan Teknisi</span>
-        <span id="detailDeskripsi" style="white-space: pre-wrap; word-break: break-word;">-</span>
+      <div class="modal-detail-description">
+        <span class="detail-section-label modal-detail-description-label">Catatan Teknisi</span>
+        <span id="detailDeskripsi" class="modal-detail-description-text">-</span>
       </div>
     </div>
 
     <!-- FOOTER (sticky, shrink-0) -->
     <div class="modal-footer">
-      <button type="button" class="btn btn-success" onclick="editLaporanSelesai()" style="width: 100%;">
+      <button type="button" class="btn btn-success modal-detail-footer-action" onclick="editLaporanSelesai()">
         Edit Catatan &amp; Bukti
       </button>
     </div>

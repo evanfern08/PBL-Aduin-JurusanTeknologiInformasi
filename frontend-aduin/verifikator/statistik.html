@@ -83,7 +83,7 @@
           <span class="header-breadcrumb">Verifikator / <strong>Statistik</strong></span>
           <h1 class="header-title">Statistik & Analisis</h1>
         </div>
-        <span class="status-badge status-badge-success">● Sesi Aktif Kajur</span>
+        <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Kajur</span>
       </header>
 
       <main class="content-body">
@@ -167,21 +167,34 @@
               <p class="card-subtitle">Pilih periode dan kriteria laporan yang ingin ditampilkan.</p>
             </div>
           </div>
-          <div class="filter-pills" role="group" aria-label="Pilih rentang tanggal">
-            <button type="button" class="filter-pill" data-stat-preset="7">7 hari</button>
-            <button type="button" class="filter-pill" data-stat-preset="30">30 hari</button>
-            <button type="button" class="filter-pill" data-stat-preset="month">Bulan ini</button>
-            <button type="button" class="filter-pill" data-stat-preset="all">Semua</button>
+          <div class="stat-range-filter">
+            <h3 class="stat-range-heading"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Rentang Tanggal</h3>
+            <div class="stat-range-fields">
+              <label class="filter-field">
+                <span class="form-label">Dari tanggal</span>
+                <input type="date" id="statFilterFrom" class="glass-input" />
+              </label>
+              <span class="stat-range-separator" aria-hidden="true">–</span>
+              <label class="filter-field">
+                <span class="form-label">Sampai tanggal</span>
+                <input type="date" id="statFilterTo" class="glass-input" />
+              </label>
+            </div>
+            <p class="stat-range-summary" id="statRangeSummary" aria-live="polite"></p>
+            <p class="stat-range-help">Kosongkan kedua tanggal untuk menampilkan semua laporan.</p>
+            <div class="filter-pills stat-range-presets" role="group" aria-label="Pilih rentang tanggal cepat">
+              <button type="button" class="filter-pill" data-stat-preset="7" aria-pressed="false">7 hari</button>
+              <button type="button" class="filter-pill" data-stat-preset="30" aria-pressed="false">30 hari</button>
+              <button type="button" class="filter-pill" data-stat-preset="month" aria-pressed="false">Bulan ini</button>
+              <button type="button" class="filter-pill" data-stat-preset="all" aria-pressed="false">Semua</button>
+            </div>
+            <div class="filter-actions stat-range-actions">
+              <button type="button" class="btn stat-filter-apply" id="statFilterApply">Terapkan</button>
+              <button type="button" class="btn btn-ghost" id="statFilterReset">Reset</button>
+            </div>
+            <p class="filter-result filter-error hidden" id="statFilterError" role="alert"></p>
           </div>
-          <div class="report-filter-grid">
-            <label class="filter-field">
-              <span class="form-label">Dari tanggal</span>
-              <input type="date" id="statFilterFrom" class="glass-input" />
-            </label>
-            <label class="filter-field">
-              <span class="form-label">Sampai tanggal</span>
-              <input type="date" id="statFilterTo" class="glass-input" />
-            </label>
+          <div class="report-filter-grid stat-extra-filter-grid">
             <label class="filter-field">
               <span class="form-label">Kategori</span>
               <select id="statFilterCategory" class="glass-input">
@@ -200,12 +213,7 @@
                 <option value="">Semua status</option>
               </select>
             </label>
-            <div class="filter-actions">
-              <button type="button" class="btn stat-filter-apply" id="statFilterApply">Terapkan</button>
-              <button type="button" class="btn btn-ghost" id="statFilterReset">Reset</button>
-            </div>
           </div>
-          <p class="filter-result filter-error hidden" id="statFilterError" role="alert"></p>
           <p class="filter-result" id="statFilterResult" aria-live="polite"></p>
         </section>
 
