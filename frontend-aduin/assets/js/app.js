@@ -61,7 +61,10 @@
     backdrop.setAttribute('aria-label', 'Tutup menu navigasi');
     backdrop.tabIndex = -1;
 
-    document.body.append(backdrop, toggle);
+    document.body.append(backdrop);
+    const header = mainContent.querySelector('.content-header, .page-header');
+    if (header) header.prepend(toggle);
+    else document.body.append(toggle);
     if (!mainContent.querySelector('.content-header')) mainContent.classList.add('has-sidebar-toggle');
 
     const closeMenu = () => {
