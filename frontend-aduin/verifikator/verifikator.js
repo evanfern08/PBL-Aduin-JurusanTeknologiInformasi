@@ -714,74 +714,21 @@
         isiFilter('stat');
         const dariInput = $('statFilterFrom');
         const sampaiInput = $('statFilterTo');
-        const bulanIni = rentangPreset('month', tanggalHariIni());
+        const hariIni = tanggalHariIni();
+        const bulanIni = rentangPreset('month', hariIni);
         dariInput.value = bulanIni.dari;
         sampaiInput.value = bulanIni.sampai;
 
         const error = $('statFilterError');
-        const ringkasanRentang = $('statRangeSummary');
         const tombolPreset = [...document.querySelectorAll('[data-stat-preset]')];
-        const advancedFilters = $('statAdvancedFilters');
-        const advancedToggle = $('statAdvancedToggle');
-        if (advancedFilters && advancedToggle) {
-            const syncAdvancedExpanded = () => {
-                advancedToggle.setAttribute('aria-expanded', advancedFilters.open ? 'true' : 'false');
-            };
-            const desktopFilters = window.matchMedia('(min-width: 993px)');
-            const syncAdvancedVisibility = () => {
-                advancedFilters.open = desktopFilters.matches;
-                syncAdvancedExpanded();
-            };
-            advancedFilters.addEventListener('toggle', syncAdvancedExpanded);
-            if (desktopFilters.addEventListener) desktopFilters.addEventListener('change', syncAdvancedVisibility);
-            else desktopFilters.addListener(syncAdvancedVisibility);
-            syncAdvancedVisibility();
-        }
-        const formatTanggalRingkasan = (iso) => {
-            const tanggal = tanggalUtc(iso);
-            return String(tanggal.getUTCDate()).padStart(2, '0') + ' ' +
-                BULAN_SINGKAT[tanggal.getUTCMonth()] + ' ' + tanggal.getUTCFullYear();
-        };
-        const perbaruiBatasTanggal = () => {
-            const hariSekarang = tanggalHariIni();
-            dariInput.max = sampaiInput.value && sampaiInput.value < hariSekarang ? sampaiInput.value : hariSekarang;
-            sampaiInput.min = dariInput.value || '';
-            sampaiInput.max = hariSekarang;
-        };
-        const perbaruiRingkasanRentang = () => {
-            const dari = dariInput.value;
-            const sampai = sampaiInput.value;
-            if (!dari && !sampai) {
-                ringkasanRentang.textContent = 'Semua tanggal';
-                return;
-            }
-            if (!dari || !sampai) {
-                ringkasanRentang.textContent = 'Lengkapi kedua tanggal untuk menerapkan rentang.';
-                return;
-            }
-            if (sampai < dari) {
-                ringkasanRentang.textContent = 'Rentang tanggal belum valid.';
-                return;
-            }
-            const jumlahHari = Math.round((tanggalUtc(sampai) - tanggalUtc(dari)) / 86400000) + 1;
-            ringkasanRentang.textContent = formatTanggalRingkasan(dari) + ' – ' +
-                formatTanggalRingkasan(sampai) + ' · ' + jumlahHari + ' hari';
-        };
         const perbaruiPresetAktif = () => {
             const hariSekarang = tanggalHariIni();
             tombolPreset.forEach((tombol) => {
                 const preset = rentangPreset(tombol.dataset.statPreset, hariSekarang);
-                const aktif = tombol.dataset.statPreset === 'all'
-                    ? !dariInput.value && !sampaiInput.value
-                    : dariInput.value === preset.dari && sampaiInput.value === preset.sampai;
+                const aktif = dariInput.value === preset.dari && sampaiInput.value === preset.sampai;
                 tombol.classList.toggle('active', aktif);
                 tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
             });
-        };
-        const perbaruiKontrolTanggal = () => {
-            perbaruiBatasTanggal();
-            perbaruiRingkasanRentang();
-            perbaruiPresetAktif();
         };
         const tampilkanError = (pesan) => {
             if (!error) return;
@@ -796,18 +743,13 @@
                 tampilkanError('Isi kedua tanggal, atau kosongkan keduanya untuk menampilkan semua laporan.');
                 return;
             }
-            const hariSekarang = tanggalHariIni();
-            if ((dari && dari > hariSekarang) || (sampai && sampai > hariSekarang)) {
-                tampilkanError('Tanggal tidak boleh melebihi hari ini.');
-                return;
-            }
             if (dari && sampai < dari) {
                 tampilkanError('Tanggal akhir harus sama dengan atau setelah tanggal awal.');
                 return;
             }
 
             tampilkanError('');
-            perbaruiKontrolTanggal();
+            perbaruiPresetAktif();
             const rentang = dari ? { dari: dari, sampai: sampai } : rentangPreset('all', tanggalHariIni());
             const f = Object.assign(bacaFilter('stat'), rentang);
             const data = laporan.filter((l) => lolosFilter(l, f));
@@ -846,7 +788,6 @@
             const rentang = rentangPreset('month', tanggalHariIni());
             dariInput.value = rentang.dari;
             sampaiInput.value = rentang.sampai;
-            perbaruiKontrolTanggal();
             ['Category', 'Room', 'Status'].forEach((field) => {
                 const input = $('statFilter' + field);
                 if (input) input.value = '';
@@ -855,29 +796,22 @@
         };
 
         tombolPreset.forEach((tombol) => tombol.addEventListener('click', () => {
-            if (tombol.dataset.statPreset === 'all') {
-                dariInput.value = '';
-                sampaiInput.value = '';
-            } else {
-                const rentang = rentangPreset(tombol.dataset.statPreset, tanggalHariIni());
-                dariInput.value = rentang.dari;
-                sampaiInput.value = rentang.sampai;
-            }
-            perbaruiKontrolTanggal();
+            const rentang = rentangPreset(tombol.dataset.statPreset, tanggalHariIni());
+            dariInput.value = rentang.dari;
+            sampaiInput.value = rentang.sampai;
             terapkan();
         }));
         [dariInput, sampaiInput].forEach((input) => input.addEventListener('input', () => {
             tampilkanError('');
-            perbaruiKontrolTanggal();
+            perbaruiPresetAktif();
         }));
-        [dariInput, sampaiInput].forEach((input) => input.addEventListener('change', perbaruiKontrolTanggal));
         $('statFilterApply').addEventListener('click', terapkan);
         $('statFilterReset').addEventListener('click', reset);
         ['Category', 'Room', 'Status'].forEach((field) => {
             const input = $('statFilter' + field);
             if (input) input.addEventListener('change', terapkan);
         });
-        perbaruiKontrolTanggal();
+        perbaruiPresetAktif();
         terapkan();
     }
 
