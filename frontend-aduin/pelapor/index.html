@@ -58,13 +58,19 @@
     </aside>
 
     <div class="main-content">
-      <header class="content-header">
+      <header class="content-header pelapor-page-header">
         <div>
           <span class="header-breadcrumb">Pelaporan fasilitas / <strong>Dashboard</strong></span>
           <h1 class="header-title">Dashboard Pelapor</h1>
           <p class="header-subtitle">Pantau status laporan fasilitas yang kamu kirim.</p>
         </div>
-        <span class="status-badge status-badge-success">Pelapor aktif</span>
+        <div class="pelapor-header-actions">
+          <span class="status-badge status-badge-success">Pelapor aktif</span>
+          <a href="laporan.html" class="btn btn-success">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <span>Buat Laporan Baru</span>
+          </a>
+        </div>
       </header>
 
       <main class="content-body">
@@ -103,10 +109,6 @@
               <h2 id="new-report-title" class="card-title">Ada fasilitas yang rusak?</h2>
               <p class="card-subtitle">Laporkan kerusakan agar tim fasilitas dapat segera menindaklanjuti.</p>
             </div>
-            <a href="laporan.html" class="btn btn-success">
-              <span aria-hidden="true">+</span>
-              <span>Buat Laporan Baru</span>
-            </a>
           </div>
         </section>
 
