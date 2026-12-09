@@ -2746,6 +2746,15 @@ select.glass-input { cursor: pointer; }
 .mobile-content-summary,
 .mobile-card-divider { display: none; }
 
+.sarpras-toolbar-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 24px;
+}
+
 @media (min-width: 993px) {
   .report-history-card {
     -webkit-backdrop-filter: none;
@@ -2978,6 +2987,35 @@ select.glass-input { cursor: pointer; }
     box-sizing: border-box;
     width: 100%;
     padding: 0 16px 24px;
+  }
+
+  .sarpras-toolbar-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .sarpras-toolbar-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .sarpras-toolbar-actions .search-control,
+  .sarpras-toolbar-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .sarpras-toolbar-actions .search-control .glass-input {
+    min-height: 44px;
+  }
+
+  .sarpras-toolbar-actions .btn {
+    justify-content: center;
   }
 }
 
