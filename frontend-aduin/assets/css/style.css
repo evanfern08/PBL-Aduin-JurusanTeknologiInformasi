@@ -2748,20 +2748,39 @@ select.glass-input { cursor: pointer; }
   .page-actions-in-card {
     position: fixed;
     right: 36px;
-    width: min(485px, calc(100vw - 753px));
+    width: min(485px, calc(100vw - 640px));
+    flex-wrap: nowrap;
     box-sizing: border-box;
     z-index: 21;
+  }
+
+  .page-actions-in-card .search-control {
+    flex: 1 1 0%;
+    min-width: 160px;
+    width: auto;
+  }
+
+  .page-actions-in-card .report-list-create {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }
 
 @media (min-width: 993px) and (max-width: 1237px) {
-  .report-list-header { min-height: 135px; }
+  .report-list-header {
+    min-height: 118px;
+    padding-right: 432px;
+  }
 
-  .page-actions-in-card { top: 22px; }
+  .page-actions-in-card { top: 38px; }
 }
 
 @media (min-width: 1238px) {
-  .page-actions-in-card { top: 36px; }
+  .report-list-header {
+    padding-right: 540px;
+  }
+
+  .page-actions-in-card { top: 34px; }
 }
 
 @media (max-width: 992px) {
@@ -2909,9 +2928,10 @@ select.glass-input { cursor: pointer; }
 
   .mobile-card-divider {
     display: block;
-    margin: 4px 0 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
+    height: 0;
+    margin: 16px 0;
+    padding: 0;
+    border-top: 1px solid #f1f5f9;
   }
 
   .page-actions-in-card {
@@ -2926,19 +2946,23 @@ select.glass-input { cursor: pointer; }
   .page-actions-in-card .search-control,
   .page-actions-in-card .btn {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .page-actions-in-card .search-control .glass-input {
+    min-height: 44px;
   }
 
   .page-actions-in-card .btn {
     justify-content: center;
     text-align: center;
-  }
-
-  .page-actions-in-card .btn::before {
-    content: "+";
+    white-space: nowrap;
   }
 
   .content-body > section[aria-labelledby="history-title"] > .card-header {
+    padding-bottom: 0;
     margin-bottom: 12px;
+    border-bottom: 0;
   }
 
   .content-body > section[aria-labelledby="history-title"] .filter-pills,
@@ -2962,7 +2986,24 @@ select.glass-input { cursor: pointer; }
   }
 }
 
-<<<<<<< HEAD
+@media (min-width: 640px) and (max-width: 992px) {
+  .page-actions-in-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .page-actions-in-card .search-control {
+    flex: 1 1 0%;
+    min-width: 0;
+    width: auto;
+  }
+
+  .page-actions-in-card .btn {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
 .report-list-header .report-list-create {
   flex: 0 0 auto;
   white-space: nowrap;
@@ -2977,7 +3018,7 @@ select.glass-input { cursor: pointer; }
   .report-list-header .report-list-create { width: 100%; }
   .stat-date-range-fields { grid-template-columns: 1fr; }
 }
-=======
+
 /* ===== NOTIFIKASI PELAPOR ===== */
 .nav-badge {
   margin-left: auto;
@@ -3038,4 +3079,3 @@ select.glass-input { cursor: pointer; }
 .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; flex: none; }
 .notif-text { display: block; margin: 0 0 6px; font-size: 13px; color: #475569; overflow-wrap: anywhere; }
 .notif-meta { display: block; font-size: 12px; color: var(--muted); }
->>>>>>> aa7e55025f7a1a2daf8c641d19c631c7ffc545db
