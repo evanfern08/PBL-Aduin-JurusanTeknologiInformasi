@@ -76,7 +76,10 @@
           <span class="header-breadcrumb">Verifikator / <strong>Dashboard</strong></span>
           <h1 class="header-title">Portal Sarana & Prasarana JTI</h1>
         </div>
-        <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Kajur</span>
+        <div class="header-actions">
+          <div class="notif-bell-wrap" id="notifBellWrap"></div>
+          <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Kajur</span>
+        </div>
       </header>
 
       <main class="content-body">
@@ -103,6 +106,8 @@
             <span class="metric-note">Tidak memenuhi kriteria</span>
           </div>
         </section>
+
+        <section class="glass-card notif-widget-card" id="dashboardNotifWidget" aria-labelledby="dashboard-notif-title"></section>
 
         <!-- TABEL LAPORAN MASUK -->
         <section class="glass-card">
@@ -261,6 +266,7 @@
   <script src="../assets/js/api.js"></script>
   <script src="../assets/js/app.js"></script>
   <script src="verifikator.js"></script>
+  <script src="../assets/js/notif_widget.js"></script>
 </body>
 
 </html>

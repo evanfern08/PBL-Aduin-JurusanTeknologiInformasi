@@ -37,6 +37,17 @@
   let items = [];
   let filterAktif = 'semua';
   let sudahMuat = false;
+  let sedangMemuat = false;
+  let pesanError = '';
+  let timerPolling = null;
+  const pendengar = new Set();
+
+  function beritahu() {
+    const state = ambilState();
+    pendengar.forEach(function (fn) {
+      try { fn(state); } catch (e) { /* abaikan error listener */ }
+    });
+  }
 
   /* ------------------------- status dibaca ------------------------- */
   function bacaDibaca() {
@@ -77,6 +88,41 @@
       el.textContent = n > 99 ? '99+' : String(n);
       el.classList.toggle('hidden', n === 0);
     });
+  }
+
+  function tandaiDibaca(id) {
+    const numId = Number(id);
+    if (!Number.isSafeInteger(numId)) return;
+    const dibaca = bacaDibaca();
+    if (!dibaca.has(numId)) {
+      dibaca.add(numId);
+      simpanDibaca(dibaca);
+    }
+    perbaruiBadge();
+    renderHalaman();
+    beritahu();
+  }
+
+  function tandaiSemuaDibaca(tampilkanToast) {
+    const dibaca = bacaDibaca();
+    items.forEach(function (i) { dibaca.add(i.id); });
+    simpanDibaca(dibaca);
+    perbaruiBadge();
+    renderHalaman();
+    beritahu();
+    if (tampilkanToast !== false) {
+      A.showToast('Semua notifikasi ditandai sudah dibaca.', 'success');
+    }
+  }
+
+  function ambilState() {
+    return {
+      items: items.slice(),
+      unread: jumlahBelumDibaca(),
+      loading: sedangMemuat,
+      loaded: sudahMuat,
+      error: pesanError,
+    };
   }
 
   /* ------------------------- halaman notifikasi ------------------------- */
@@ -147,12 +193,7 @@
     const semua = document.getElementById('btnTandaiSemua');
     if (semua) {
       semua.addEventListener('click', function () {
-        const dibaca = bacaDibaca();
-        items.forEach(function (i) { dibaca.add(i.id); });
-        simpanDibaca(dibaca);
-        perbaruiBadge();
-        renderHalaman();
-        A.showToast('Semua notifikasi ditandai sudah dibaca.', 'success');
+        tandaiSemuaDibaca(true);
       });
     }
 
@@ -160,16 +201,16 @@
       if (e.target.closest('#btnRetryNotif')) { muat(); return; }
       const a = e.target.closest('a.notif-item');
       if (a) { // tandai dibaca sebelum pindah ke detail laporan
-        const dibaca = bacaDibaca();
-        dibaca.add(Number(a.dataset.notifId));
-        simpanDibaca(dibaca);
-        perbaruiBadge();
+        tandaiDibaca(a.dataset.notifId);
       }
     });
   }
 
   /* ------------------------- ambil data ------------------------- */
   async function muat() {
+    sedangMemuat = true;
+    pesanError = '';
+    beritahu();
     try {
       const data = await API.get('pelapor/notifikasi.php', { id_pelapor: sesi.id_user });
       items = (Array.isArray(data) ? data : [])
@@ -187,28 +228,67 @@
         })
         .filter(function (i) { return Number.isSafeInteger(i.id) && Number.isSafeInteger(i.id_pengaduan) && i.id_pengaduan > 0; });
       sudahMuat = true;
+      sedangMemuat = false;
+      pesanError = '';
       perbaruiBadge();
       renderHalaman();
+      beritahu();
     } catch (err) {
       console.error('[Notifikasi pelapor] Gagal memuat:', err);
+      sedangMemuat = false;
+      pesanError = err && err.message ? err.message : 'Gagal memuat notifikasi.';
       const list = document.getElementById('notif-list');
       if (list && !sudahMuat) {
         list.innerHTML = '<div class="glass-card text-muted">Gagal memuat notifikasi. ' +
           '<button type="button" class="btn btn-ghost" id="btnRetryNotif">Coba lagi</button></div>';
       }
+      beritahu();
     }
+  }
+
+  function mulaiPolling() {
+    if (timerPolling || document.hidden) return;
+    timerPolling = setInterval(muat, INTERVAL_MS);
+  }
+
+  function hentikanPolling() {
+    if (!timerPolling) return;
+    clearInterval(timerPolling);
+    timerPolling = null;
   }
 
   function init() {
     pasangBadgeSidebar();
     initHalaman();
     muat();
-    setInterval(muat, INTERVAL_MS);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
+    mulaiPolling();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        hentikanPolling();
+      } else {
+        muat();
+        mulaiPolling();
+      }
+    });
     window.addEventListener('storage', function (e) { // sinkron antar tab
-      if (e.key === KEY_DIBACA) { perbaruiBadge(); renderHalaman(); }
+      if (e.key === KEY_DIBACA) { perbaruiBadge(); renderHalaman(); beritahu(); }
     });
   }
+
+  A.NotifPelapor = {
+    getState: ambilState,
+    getTampilan: function (tipe) { return TAMPILAN[tipe] || TAMPILAN.info; },
+    isRead: function (id) { return bacaDibaca().has(Number(id)); },
+    markRead: tandaiDibaca,
+    markAllRead: tandaiSemuaDibaca,
+    refresh: muat,
+    subscribe: function (fn) {
+      if (typeof fn !== 'function') return function () {};
+      pendengar.add(fn);
+      fn(ambilState());
+      return function () { pendengar.delete(fn); };
+    },
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });

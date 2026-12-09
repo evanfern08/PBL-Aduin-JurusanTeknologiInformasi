@@ -65,7 +65,10 @@
           <h1 class="header-title">Dashboard Pelapor</h1>
           <p class="header-subtitle">Pantau status laporan fasilitas yang kamu kirim.</p>
         </div>
-        <span class="status-badge status-badge-success">Pelapor aktif</span>
+        <div class="header-actions">
+          <div class="notif-bell-wrap" id="notifBellWrap"></div>
+          <span class="status-badge status-badge-success">Pelapor aktif</span>
+        </div>
       </header>
 
       <main class="content-body">
@@ -97,6 +100,8 @@
             <span class="metric-note">Laporan telah ditindaklanjuti</span>
           </article>
         </section>
+
+        <section class="glass-card notif-widget-card" id="dashboardNotifWidget" aria-labelledby="dashboard-notif-title"></section>
 
         <section class="glass-card" aria-labelledby="new-report-title">
           <div class="card-header">
@@ -145,6 +150,7 @@
   <script src="../assets/js/app.js"></script>
   <script src="pelapor.js"></script>
   <script src="../assets/js/notifikasi_pelapor.js"></script>
+  <script src="../assets/js/notif_widget.js"></script>
 </body>
 
 </html>
