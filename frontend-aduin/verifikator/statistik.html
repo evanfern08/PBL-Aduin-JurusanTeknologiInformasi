@@ -173,15 +173,21 @@
             <button type="button" class="filter-pill" data-stat-preset="month">Bulan ini</button>
             <button type="button" class="filter-pill" data-stat-preset="all">Semua</button>
           </div>
+          <fieldset class="stat-date-range">
+            <legend>Rentang tanggal khusus</legend>
+            <p class="stat-date-range-help">Tentukan tanggal mulai dan akhir untuk membatasi laporan.</p>
+            <div class="stat-date-range-fields">
+              <label class="filter-field">
+                <span class="form-label">Tanggal mulai</span>
+                <input type="date" id="statFilterFrom" class="glass-input" />
+              </label>
+              <label class="filter-field">
+                <span class="form-label">Tanggal akhir</span>
+                <input type="date" id="statFilterTo" class="glass-input" />
+              </label>
+            </div>
+          </fieldset>
           <div class="report-filter-grid">
-            <label class="filter-field">
-              <span class="form-label">Dari tanggal</span>
-              <input type="date" id="statFilterFrom" class="glass-input" />
-            </label>
-            <label class="filter-field">
-              <span class="form-label">Sampai tanggal</span>
-              <input type="date" id="statFilterTo" class="glass-input" />
-            </label>
             <label class="filter-field">
               <span class="form-label">Kategori</span>
               <select id="statFilterCategory" class="glass-input">
