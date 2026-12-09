@@ -275,6 +275,7 @@
       ['Dashboard', 'pelapor/index.html', 'fa-solid fa-border-all'],
       ['Buat Laporan', 'pelapor/laporan.html', 'fa-solid fa-plus'],
       ['Daftar Laporan', 'pelapor/daftar_laporan.html', 'fa-solid fa-clipboard-list'],
+      ['Notifikasi', 'pelapor/notifikasi.html', 'fa-solid fa-bell'],
       ['Pengaturan', 'pengaturan.html', 'fa-solid fa-gear'],
     ],
     Verifikator: [
