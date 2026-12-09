@@ -1345,10 +1345,15 @@ select.glass-input { cursor: pointer; }
 }
 
 .filter-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
   padding: 7px 14px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   background: #f1f5f9;
   color: #64748b;
   border: 1px solid transparent;
@@ -1377,8 +1382,8 @@ select.glass-input { cursor: pointer; }
   gap: 12px;
 }
 
-.report-filter-bar .filter-pills { flex: 1 1 auto; min-width: 0; }
-.report-filter-control { position: relative; flex: 0 0 auto; }
+.report-filter-bar .filter-pills { flex: 1 1 0%; min-width: 0; }
+.report-filter-control { position: relative; flex: 0 0 auto; align-self: flex-start; }
 
 .report-filter-toggle {
   position: relative;
@@ -2645,13 +2650,17 @@ select.glass-input { cursor: pointer; }
 
 @media (max-width: 640px) {
   .report-filter-card { padding: 14px; }
-  .report-filter-bar { flex-direction: column; align-items: stretch; }
-  .report-filter-control { position: static; display: flex; width: 100%; justify-content: flex-end; }
+  .report-filter-control { position: static; }
   .report-date-panel { top: calc(100% + 8px); right: 0; left: 0; width: auto; }
   .report-pagination { flex-direction: column; align-items: stretch; }
   .report-pagination-info { justify-content: center; }
   .report-pagination-buttons { justify-content: center; flex-wrap: wrap; }
   .report-page-button { min-width: 34px; }
+}
+
+@media (max-width: 420px) {
+  .report-filter-bar { flex-direction: column; align-items: stretch; }
+  .report-filter-control { display: flex; width: 100%; justify-content: flex-end; }
 }
 
 /* --------------------------------------------------------------------------
@@ -2963,20 +2972,6 @@ select.glass-input { cursor: pointer; }
     padding-bottom: 0;
     margin-bottom: 12px;
     border-bottom: 0;
-  }
-
-  .content-body > section[aria-labelledby="history-title"] .filter-pills,
-  .report-filter-bar .filter-pills {
-    flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-
-  .content-body > section[aria-labelledby="history-title"] .filter-pill,
-  .report-filter-bar .filter-pill {
-    flex: 0 0 auto;
   }
 
   .settings-content {
