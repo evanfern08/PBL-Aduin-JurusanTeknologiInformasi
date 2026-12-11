@@ -2,10 +2,21 @@
  * notif_widget.js - Modul bersama ikon lonceng header & kartu "Notifikasi Terbaru"
  * untuk dashboard Pelapor dan Verifikator.
  *
+ * Perilaku dashboard (mirip notifikasi HP):
+ * - Dropdown lonceng dan kartu body menampilkan HANYA notifikasi BELUM dibaca,
+ *   urut terbaru dulu. Dropdown maksimal 5 item; kartu maksimal 3 item (kompak).
+ *   Melebihi batas -> baris "+N notifikasi lainnya" buka halaman Notifikasi.
+ * - Klik item: tandai dibaca (fungsi yang sudah ada), item hilang dengan fade +
+ *   collapse 200ms, badge berkurang (optimistis), lalu buka laporan terkait.
+ *   Jika gagal, item dikembalikan dan pesan kecil ditampilkan.
+ * - "Tandai semua dibaca" mengosongkan dropdown & kartu, badge jadi 0, tanpa reload.
+ * - Sinkron antar tempat lewat adapter.subscribe (modul bersama); tidak ada
+ *   request baru dan tidak menambah frekuensi polling.
+ *
  * - Pelapor: memakai ulang state, endpoint (pelapor/notifikasi.php), dan fungsi
  *   dari window.ADUIN.NotifPelapor (notifikasi_pelapor.js).
  * - Verifikator: memakai ulang endpoint daftar laporan (api/laporan/daftar.php)
- *   dengan status "Menunggu Verifikasi", lalu dipotong 5 item terbaru di frontend.
+ *   dengan status "Menunggu Verifikasi", difilter belum dibaca di frontend.
  *
  * Seluruh teks dari API dirender lewat textContent (tanpa innerHTML mentah).
  */
@@ -19,8 +30,13 @@
 
   const API = A.API;
   const POLL_MS = 45000;
-  const MAKS_ITEM = 5;
+  const MAKS_DROPDOWN = 5;
+  const MAKS_KARTU = 3;
   const MAKS_TERSIMPAN = 300;
+  const ANIMASI_MS = 200;
+  const ANIMASI_BARU_MS = 450;
+
+  const GERAKAN_DIPERTAHANKAN = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const VERIF_TAMPILAN = {
     baru: { ikon: 'fa-file-circle-plus', warna: 'info' },
@@ -220,8 +236,15 @@
     return frag;
   }
 
-  function buatStateKosong(teks) {
-    return el('div', 'notif-widget-empty', teks);
+  function buatStateKosong(allUrl) {
+    const wrap = el('div', 'notif-empty');
+    const icon = el('i', 'fa-solid fa-circle-check notif-empty-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    const teks = el('span', 'notif-empty-text', 'Semua notifikasi sudah dibaca');
+    const lanjut = el('a', 'notif-empty-link', 'Lihat riwayat notifikasi');
+    lanjut.href = allUrl;
+    wrap.append(icon, teks, lanjut);
+    return wrap;
   }
 
   function buatStateError(pesan, onRetry) {
@@ -234,7 +257,16 @@
     return wrap;
   }
 
-  function buatElemenItem(item, adapter, compact, onItemClick) {
+  function buatTombolLainnya(n, allUrl) {
+    const btn = el('button', 'notif-more', '+' + n + ' notifikasi lainnya');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      window.location.href = allUrl;
+    });
+    return btn;
+  }
+
+  function buatElemenItem(item, adapter, compact, onItemClick, onHapus) {
     const unread = !adapter.isRead(item.id);
     const t = adapter.getTampilan(item.tipe);
 
@@ -275,14 +307,39 @@
     body.append(meta);
 
     link.append(iconWrap, body);
-    link.addEventListener('click', function () {
-      adapter.markRead(item.id);
+    link.addEventListener('click', function (e) {
+      const prima = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+      if (!prima) {
+        // Navigasi default (buka di tab baru / geser) tetap bekerja;
+        // tandai dibaca tetap diproses.
+        adapter.markRead(item.id);
+        return;
+      }
+      e.preventDefault();
+      const tujuan = link.href;
       if (typeof onItemClick === 'function') onItemClick(item);
+      if (typeof onHapus === 'function') onHapus(link, item, tujuan);
     });
     return link;
   }
 
-  function renderDaftar(container, state, adapter, compact, onItemClick) {
+  const tampilanIdBaru = new WeakMap(); // kontainer -> id yang sudah digambar (untuk animasi masuk)
+
+  function ambilBelumDibaca(state, adapter) {
+    return state.items
+      .filter(function (i) { return !adapter.isRead(i.id); })
+      .sort(urutTerbaru);
+  }
+
+  function urutTerbaru(a, b) {
+    const wa = String(a.waktu || '');
+    const wb = String(b.waktu || '');
+    if (wa < wb) return 1;
+    if (wa > wb) return -1;
+    return Number(b.id || 0) - Number(a.id || 0);
+  }
+
+  function renderDaftar(container, state, adapter, compact, limit, onItemClick, onHapus) {
     container.replaceChildren();
     if (state.loading && !state.loaded) {
       container.append(buatSkeleton(3));
@@ -292,16 +349,33 @@
       container.append(buatStateError('Gagal memuat notifikasi. Periksa koneksi lalu coba lagi.', adapter.refresh));
       return;
     }
-    const terbaru = state.items.slice(0, MAKS_ITEM);
-    if (!terbaru.length) {
-      container.append(buatStateKosong('Belum ada notifikasi.'));
+    const belum = ambilBelumDibaca(state, adapter);
+    if (!belum.length) {
+      container.append(buatStateKosong(adapter.allUrl));
       return;
     }
+    const tampil = belum.slice(0, limit);
+    const sisa = state.unread - tampil.length;
     const frag = document.createDocumentFragment();
-    terbaru.forEach(function (item) {
-      frag.append(buatElemenItem(item, adapter, compact, onItemClick));
+    const sudah = tampilanIdBaru.get(container) || new Set();
+    const ditandaiBaru = [];
+    tampil.forEach(function (item) {
+      const simpul = buatElemenItem(item, adapter, compact, onItemClick, onHapus);
+      if (state.loaded && !sudah.has(Number(item.id))) {
+        simpul.classList.add('notif-item--new');
+        ditandaiBaru.push(simpul);
+      }
+      frag.append(simpul);
     });
     container.append(frag);
+    ditandaiBaru.forEach(function (simpul) {
+      setTimeout(function () { simpul.classList.remove('notif-item--new'); }, ANIMASI_BARU_MS);
+    });
+    tampilanIdBaru.set(container, new Set(tampil.map(function (i) { return Number(i.id); })));
+
+    if (sisa > 0) {
+      container.append(buatTombolLainnya(sisa, adapter.allUrl));
+    }
   }
 
   /* ------------------------- init UI ------------------------- */
@@ -440,6 +514,84 @@
       widgetCard.append(header, cardList);
     }
 
+    let sedangMenghapus = false;
+
+    function tutupDropdown() {
+      if (dropdown) {
+        dropdown.classList.add('hidden');
+        if (bellBtn) {
+          bellBtn.setAttribute('aria-expanded', 'false');
+          bellBtn.classList.remove('is-open');
+        }
+      }
+    }
+
+    function gambarDaftar() {
+      const st = adapter.getState();
+      if (dropdownList) {
+        renderDaftar(dropdownList, st, adapter, true, MAKS_DROPDOWN, tutupDropdown, hapusItem);
+      }
+      if (cardList) {
+        renderDaftar(cardList, st, adapter, true, MAKS_KARTU, undefined, hapusItem);
+      }
+    }
+
+    function hapusItem(link, item, tujuan) {
+      if (sedangMenghapus) return;
+      sedangMenghapus = true;
+      tutupDropdown();
+
+      if (GERAKAN_DIPERTAHANKAN) {
+        link.classList.add('notif-item--removing');
+        const tinggi = link.getBoundingClientRect().height || 0;
+        link.style.maxHeight = tinggi + 'px';
+        link.style.opacity = '1';
+        requestAnimationFrame(function () {
+          link.style.maxHeight = '0';
+          link.style.paddingTop = '0';
+          link.style.paddingBottom = '0';
+          link.style.marginBottom = '0';
+          link.style.opacity = '0';
+        });
+      }
+
+      try {
+        // Tandai dibaca dengan fungsi yang sudah ada (optimistis).
+        // Badge berkurang segera melalui subscriber di bawah.
+        adapter.markRead(item.id);
+      } catch (err) {
+        sedangMenghapus = false;
+        link.classList.remove('notif-item--removing');
+        link.style.maxHeight = '';
+        link.style.opacity = '';
+        link.style.paddingTop = '';
+        link.style.paddingBottom = '';
+        link.style.marginBottom = '';
+        tampilkanPesanGagal(link);
+        return;
+      }
+
+      if (!GERAKAN_DIPERTAHANKAN) {
+        selesai();
+        return;
+      }
+      setTimeout(selesai, ANIMASI_MS);
+
+      function selesai() {
+        sedangMenghapus = false;
+        gambarDaftar();
+        window.location.href = tujuan;
+      }
+    }
+
+    function tampilkanPesanGagal(link, pesan) {
+      const msg = el('p', 'notif-msg-gagal', pesan || 'Gagal menandai, coba lagi');
+      if (link.parentElement) {
+        link.parentElement.insertBefore(msg, link.nextSibling);
+      }
+      setTimeout(function () { msg.remove(); }, 3000);
+    }
+
     adapter.subscribe(function (state) {
       if (bellBadge) {
         bellBadge.textContent = state.unread > 9 ? '9+' : String(state.unread);
@@ -448,23 +600,19 @@
       if (dropdownMarkAll) {
         dropdownMarkAll.disabled = state.unread === 0;
       }
-      if (dropdownList) {
-        renderDaftar(dropdownList, state, adapter, true, function () {
-          if (dropdown) {
-            dropdown.classList.add('hidden');
-            if (bellBtn) {
-              bellBtn.setAttribute('aria-expanded', 'false');
-              bellBtn.classList.remove('is-open');
-            }
-          }
-        });
-      }
       if (cardBadge) {
         cardBadge.textContent = state.unread + ' belum dibaca';
         cardBadge.classList.toggle('hidden', state.unread === 0);
       }
-      if (cardList) {
-        renderDaftar(cardList, state, adapter, false);
+      // Saat ada animasi penghapusan berlangsung, jangan menggambar ulang daftar
+      // agar item yang sedang collapse tidak terputus paksa dari DOM.
+      if (!sedangMenghapus) {
+        if (dropdownList) {
+          renderDaftar(dropdownList, state, adapter, true, MAKS_DROPDOWN, tutupDropdown, hapusItem);
+        }
+        if (cardList) {
+          renderDaftar(cardList, state, adapter, true, MAKS_KARTU, undefined, hapusItem);
+        }
       }
     });
   }
