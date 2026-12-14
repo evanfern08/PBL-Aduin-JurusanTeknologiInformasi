@@ -249,6 +249,8 @@
     const ditolak = l.status_ui === 'Ditolak';
     const pusat = l.status_ui === 'Diteruskan ke Pusat';
     const review = l.status_ui === 'Menunggu Review Hasil';
+    const usulPusat = review && typeof l.catatan_teknisi === 'string'
+      && l.catatan_teknisi.startsWith('[Usul ke Pusat] ');
     const idx = URUTAN[l.status_ui] ?? 0;
     const waktuVerifikasi = l.diverifikasi_at || l.tanggal_verifikasi;
     const namaVerifikator = l.diverifikasi_oleh || l.nama_verifikator;
@@ -314,6 +316,7 @@
     card.innerHTML =
       '<div class="riwayat-head"><div><h3 class="riwayat-title">' + esc(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(l.nama_ruangan) + ' · Pelapor: ' + esc(l.nama_pelapor) + ' · ' + A.tanggalJam(l.tanggal_lapor) + '</p></div>' +
+      (usulPusat ? '<span class="status-pill" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;">Usulan ke Pusat</span>' : '') +
       '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span></div>' + catatan +
       '<div class="timeline-wrap"><div class="timeline-label">Progress Tracker Timeline</div><div class="timeline">' + timeline + '</div></div>' +
       (aksi ? '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">' + aksi + '</div>' : '');
@@ -866,8 +869,13 @@
         hasil.style.display = 'block';
         const foto = (judul, p) => p ? '<div style="margin-top:8px;"><em>' + judul + '</em><br><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
           '" alt="' + judul + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></div>' : '';
-        hasil.innerHTML = '<strong>Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + ':</strong><br>' +
-          esc(d.catatan_teknisi || '-') + foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
+        const catatanTeknisi = d.catatan_teknisi || '';
+        const usulPusat = catatanTeknisi.startsWith('[Usul ke Pusat] ');
+        const catatanTampil = usulPusat ? catatanTeknisi.slice('[Usul ke Pusat] '.length) : catatanTeknisi;
+        hasil.innerHTML =
+          (usulPusat ? '<p style="background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</p>' : '') +
+          '<strong>Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + ':</strong><br>' +
+          esc(catatanTampil || '-') + foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
       } else { hasil.style.display = 'none'; }
     }
 

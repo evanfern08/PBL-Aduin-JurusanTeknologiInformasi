@@ -310,6 +310,14 @@
                     style="${inp}resize:vertical;"></textarea>
         </div>
 
+        <!-- ============ USULAN KE PUSAT ============ -->
+        <div style="margin-bottom:14px;">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px;cursor:pointer;">
+            <input type="checkbox" id="checkboxUsulPusat" style="margin-top:2px;">
+            <span>Usulkan diteruskan ke Pusat (bukan ranah jurusan)</span>
+          </label>
+        </div>
+
         <!-- ============ FOTO SESUDAH (WAJIB SAAT SELESAI) ============ -->
         <div style="margin-bottom:18px;">
           <label class="form-label" for="fileFotoSesudah">
@@ -343,6 +351,7 @@
     const form = document.getElementById('formTeknisiUpdate');
     const statusField = document.getElementById('selectStatusTugas');
     const catatanField = document.getElementById('textareaCatatanPerbaikan');
+    const usulPusatField = document.getElementById('checkboxUsulPusat');
     const fotoHasilField = document.getElementById('fileFotoSesudah');
     const errFoto = document.getElementById('errFotoSesudah');
     const labelWajib = document.getElementById('labelWajibFoto');
@@ -425,6 +434,7 @@
       const t = cariTugas(tugasAktifId);
       const status = statusField.value;
       const catatan = catatanField.value.trim();
+      const usulPusat = usulPusatField.checked;
 
       catatanField.setCustomValidity(catatan ? '' : 'Catatan hasil perbaikan wajib diisi.');
       perbaruiValidasiFotoHasil();
@@ -441,13 +451,19 @@
         }
       }
 
+      if (usulPusat && catatan.length < 10) {
+        catatanField.setCustomValidity('Catatan alasan minimal 10 karakter bila mengusulkan diteruskan ke Pusat.');
+      }
+
       if (!form.reportValidity()) return;
 
       const fd = new FormData();
       fd.append('id_pengaduan', tugasAktifId);
       fd.append('id_teknisi', sesi.id_user);
       fd.append('status_tugas', status);
-      fd.append('catatan_teknis', catatan);
+      fd.append('catatan_teknis', usulPusat && !catatan.startsWith('[Usul ke Pusat] ')
+        ? '[Usul ke Pusat] ' + catatan
+        : catatan);
 
       const btn = document.getElementById('btnSimpanTeknisiTask');
       btn.disabled = true;
@@ -482,7 +498,10 @@
       document.getElementById('modalTaskCode').textContent = '#' + t.id_pengaduan;
       document.getElementById('modalTaskTitle').textContent = t.judul_laporan;
       statusField.value = t.status_tugas;
-      catatanField.value = t.catatan_teknisi || '';
+      const catatanAda = t.catatan_teknisi || '';
+      const usulAda = catatanAda.startsWith('[Usul ke Pusat] ');
+      catatanField.value = usulAda ? catatanAda.slice('[Usul ke Pusat] '.length) : catatanAda;
+      usulPusatField.checked = usulAda;
 
       // Foto sebelum dari pengaduan (bisa array / string)
       renderFotoSebelum(t.foto_list || t.foto_bukti || []);
@@ -523,7 +542,13 @@
     document.getElementById('modalTaskCode').textContent = '#' + t.id_pengaduan;
     document.getElementById('modalTaskTitle').textContent = t.judul_laporan;
     document.getElementById('selectStatusTugas').value = t.status_tugas;
-    document.getElementById('textareaCatatanPerbaikan').value = t.catatan_teknisi || '';
+    const catatanAdaBuka = t.catatan_teknisi || '';
+    const usulAdaBuka = catatanAdaBuka.startsWith('[Usul ke Pusat] ');
+    document.getElementById('textareaCatatanPerbaikan').value = usulAdaBuka
+      ? catatanAdaBuka.slice('[Usul ke Pusat] '.length)
+      : catatanAdaBuka;
+    const cbUsulBuka = document.getElementById('checkboxUsulPusat');
+    if (cbUsulBuka) cbUsulBuka.checked = usulAdaBuka;
 
     // Tugas yang sudah selesai (menunggu review/diterima) tidak dapat dimundurkan statusnya dari sini
     document.getElementById('selectStatusTugas').disabled = t.status_ui === 'Selesai';
