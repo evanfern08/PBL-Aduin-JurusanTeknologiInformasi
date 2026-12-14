@@ -31,6 +31,7 @@
       : (r.diverifikasi_oleh || r.nama_verifikator);
     const subWaktu = (waktu, keterangan) =>
       esc(A.tanggalJam(waktu)) + (keterangan ? '<br>' + esc(keterangan) : '');
+    const pusatDariReview = r.status_ui === 'Diteruskan ke Pusat' && !!r.dalam_perbaikan_at;
 
     const langkah = [
       { label: 'Dikirim', sub: subWaktu(r.tanggal_lapor) },
@@ -42,10 +43,12 @@
           : '-',
       },
       {
-        label: kembali ? 'Dikembalikan' : 'Diproses',
+        label: kembali ? 'Dikembalikan' : pusatDariReview ? 'Diteruskan ke Pusat' : 'Diproses',
         sub: subWaktu(
-          kembali ? r.ditolak_at : (r.dalam_perbaikan_at || r.diteruskan_ke_pusat_at),
-          kembali ? 'Dikembalikan ke Pelapor' : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi')
+          kembali ? r.ditolak_at : pusatDariReview ? r.diteruskan_ke_pusat_at : (r.dalam_perbaikan_at || r.diteruskan_ke_pusat_at),
+          kembali ? 'Dikembalikan ke Pelapor'
+            : pusatDariReview ? (r.nama_verifikator ? 'oleh ' + r.nama_verifikator : 'Diserahkan ke Pusat')
+            : (r.nama_teknisi ? 'Ditangani ' + r.nama_teknisi : 'Ditangani Teknisi')
         ),
       },
       {

@@ -41,6 +41,9 @@
   }
 
   function badgeStatus(t) {
+    if (t.status_ui === 'Diteruskan ke Pusat') {
+      return '<span class="status-pill" style="float:right;background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;">Dialihkan ke Pusat</span>';
+    }
     const kelas = t.status_tugas === 'Selesai' ? 'status-pill-success' : t.status_tugas === 'Sedang Dikerjakan' ? 'status-pill-info' : 'status-pill-warning';
     let label = t.status_tugas;
     if (t.status_ui === 'Menunggu Review Hasil') label = 'Menunggu review';
@@ -135,11 +138,15 @@
       card.className = 'glass-card riwayat-card';
       card.style.cursor = 'pointer';
       const menunggu = t.status_ui === 'Menunggu Review Hasil';
+      const dialihkan = t.status_ui === 'Diteruskan ke Pusat';
+      const badgeRiwayat = dialihkan
+        ? '<span class="status-badge" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;">Dialihkan ke Pusat</span>'
+        : '<span class="status-badge ' + (menunggu ? 'status-badge-warning' : 'status-badge-success') + '">' + (menunggu ? 'Menunggu review' : 'Selesai') + '</span>';
       card.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">' +
         '<div><h3 class="card-title" style="margin:0;">' + esc(t.judul_laporan) + '</h3>' +
         '<p class="text-muted" style="font-size:14px;margin-top:4px;">' + esc(t.nama_ruangan) + '</p></div>' +
-        '<span class="status-badge ' + (menunggu ? 'status-badge-warning' : 'status-badge-success') + '">' + (menunggu ? 'Menunggu review' : 'Selesai') + '</span></div>' +
+        badgeRiwayat + '</div>' +
         '<div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#64748b;margin-bottom:15px;border-bottom:1px solid #f3f4f6;padding-bottom:10px;">' +
         '<span><i class="fa-regular fa-square-check"></i> Selesai ' + A.tanggalJam(t.waktu_selesai) + '</span>' +
         '<span><i class="fa-regular fa-clock"></i> Dikerjakan ' + durasi(t) + '</span></div>' +
@@ -192,7 +199,9 @@
     set('detailId', '#' + t.id_pengaduan);
     set('detailLokasi', t.nama_ruangan);
     set('detailPelapor', t.nama_pelapor);
-    set('detailStatus', t.status_ui === 'Menunggu Review Hasil' ? 'Menunggu review verifikator' : t.status_tugas);
+    set('detailStatus', t.status_ui === 'Diteruskan ke Pusat'
+      ? 'Dialihkan ke Pusat'
+      : t.status_ui === 'Menunggu Review Hasil' ? 'Menunggu review verifikator' : t.status_tugas);
     set('detailTanggal', A.tanggalJam(t.waktu_selesai));
     set('detailDeskripsi', t.catatan_teknisi || '-');
 

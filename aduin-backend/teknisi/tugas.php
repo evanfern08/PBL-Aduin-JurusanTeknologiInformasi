@@ -21,7 +21,7 @@ require_method('GET');
 try {
     $idTeknisi = (int)($_GET['id_teknisi'] ?? 0);
 
-    $sql    = sql_pengaduan_select() . " WHERE p.status IN ('Diproses', 'Selesai') AND pt.id_penanganan IS NOT NULL";
+    $sql    = sql_pengaduan_select() . " WHERE p.status IN ('Diproses', 'Selesai', 'Diteruskan ke Pusat') AND pt.id_penanganan IS NOT NULL";
     $params = [];
     if ($idTeknisi > 0) {
         $sql .= " AND pt.id_teknisi = :t";
