@@ -39,19 +39,6 @@
   };
 
   /* ==========================================================================
-     JUDUL LAPORAN — pisahkan kategori dan judul isi
-     ========================================================================== */
-  A.formatJudul = function (judul) {
-    const raw = String(judul || '');
-    const pemisah = raw.indexOf(': ');
-    if (pemisah === -1) {
-      return '<span class="judul-isi">' + A.escapeHtml(raw) + '</span>';
-    }
-    return '<span class="judul-kategori">' + A.escapeHtml(raw.slice(0, pemisah)) + '</span>: <span class="judul-isi">' +
-      A.escapeHtml(raw.slice(pemisah + 2)) + '</span>';
-  };
-
-  /* ==========================================================================
      1. SIDEBAR RESPONSIF (HAMBURGER)
      ========================================================================== */
   function initResponsiveSidebar() {
