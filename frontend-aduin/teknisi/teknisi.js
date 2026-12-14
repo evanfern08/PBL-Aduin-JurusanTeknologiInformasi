@@ -62,7 +62,7 @@
 
     card.innerHTML =
       '<div class="task-body">' +
-      '<h3 class="card-title">' + esc(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
+      '<h3 class="card-title">' + A.formatJudul(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
       '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
       '<div class="task-meta">' +
       '<div class="task-meta-row"><div class="task-meta-icon"><i class="fa-solid fa-location-dot"></i></div><span class="task-meta-text">' + esc(t.nama_ruangan) + '</span></div>' +
@@ -139,7 +139,7 @@
       const menunggu = t.status_ui === 'Menunggu Review Hasil';
       card.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">' +
-        '<div><h3 class="card-title" style="margin:0;">' + esc(t.judul_laporan) + '</h3>' +
+        '<div><h3 class="card-title" style="margin:0;">' + A.formatJudul(t.judul_laporan) + '</h3>' +
         '<p class="text-muted" style="font-size:14px;margin-top:4px;">' + esc(t.nama_ruangan) + '</p></div>' +
         '<span class="status-badge ' + (menunggu ? 'status-badge-warning' : 'status-badge-success') + '">' + (menunggu ? 'Menunggu review' : 'Selesai') + '</span></div>' +
         '<div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#64748b;margin-bottom:15px;border-bottom:1px solid #f3f4f6;padding-bottom:10px;">' +
@@ -190,7 +190,8 @@
     detailAktifId = t.id_pengaduan;
 
     const set = (el, v) => { const e = document.getElementById(el); if (e) e.textContent = v; };
-    set('detailJudul', t.judul_laporan);
+    const elJudul = document.getElementById('detailJudul');
+    if (elJudul) elJudul.innerHTML = A.formatJudul(t.judul_laporan);
     set('detailId', '#' + t.id_pengaduan);
     set('detailLokasi', t.nama_ruangan);
     set('detailPelapor', t.nama_pelapor);

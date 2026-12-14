@@ -311,7 +311,7 @@
     }
 
     card.innerHTML =
-      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + esc(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
+      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + A.formatJudul(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(l.nama_ruangan) + ' · Pelapor: ' + esc(l.nama_pelapor) + ' · ' + A.tanggalJam(l.tanggal_lapor) + '</p></div>' +
       '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span></div>' + catatan +
       '<div class="timeline-wrap"><div class="timeline-label">Progress Tracker Timeline</div><div class="timeline">' + timeline + '</div></div>' +
@@ -817,7 +817,7 @@
     try { d = await API.get('verifikator/detail.php', { id: id }); }
     catch (err) { A.showToast(err.message, 'error'); return; }
 
-    setText('detailJudul', d.judul_laporan);
+    $('detailJudul').innerHTML = A.formatJudul(d.judul_laporan);
     setText('detailId', '#' + d.id_pengaduan);
     setText('detailPelapor', d.nama_pelapor + (d.identitas_pelapor ? ' (' + d.identitas_pelapor + ')' : ''));
     setText('detailLokasi', d.nama_ruangan);
