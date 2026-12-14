@@ -95,8 +95,9 @@
      ------------------------------------------------------------------ */
   function kartuLaporan(r) {
     const s = A.statusUntukPelapor(r.status_ui);
+    const revisiAda = r.revisi_ke > 0 && r.catatan_revisi;
     const card = document.createElement('article');
-    card.className = 'glass-card riwayat-card';
+    card.className = 'glass-card riwayat-card' + (revisiAda ? ' kartu-revisi' : '');
     card.style.cursor = 'pointer';
     card.dataset.status = s;
 
@@ -105,9 +106,14 @@
       '<h3 class="riwayat-title">' + A.formatJudul(r.judul_laporan) + '<span class="riwayat-code">#' + r.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(r.nama_ruangan) + ' · ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
       '<p class="riwayat-meta">Pelapor: ' + esc(r.nama_pelapor) + ' · ' + esc(r.nama_kategori) + '</p></div>' +
-      '<span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></div>';
+      '<span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span>' +
+      (revisiAda ? '<span class="badge-revisi">Revisi ke-' + r.revisi_ke + '</span>' : '') + '</div>';
 
     if (r.deskripsi) html += '<p class="card-subtitle">' + esc(r.deskripsi) + '</p>';
+    if (revisiAda) {
+      html += '<div class="revisi-note"><span class="revisi-icon" aria-hidden="true">&#9888;</span><span class="revisi-text">' +
+        esc('Revisi ke-' + r.revisi_ke + ': ' + r.catatan_revisi) + '</span></div>';
+    }
     if (s === 'Dikembalikan ke Pelapor' && r.alasan_penolakan) {
       html += '<p style="font-size:12px;color:#b91c1c;margin-top:8px;">Alasan dikembalikan: ' + esc(r.alasan_penolakan) + '</p>';
     }
