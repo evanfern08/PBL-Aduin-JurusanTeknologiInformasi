@@ -154,7 +154,7 @@
   </div>
   <!-- MODAL DETAIL PENGADUAN -->
   <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupMod()">
-    <div class="modal-box modal-box-scroll report-detail-modal" onclick="event.stopPropagation()">
+    <div class="modal-box modal-box-scroll report-detail-modal modal-detail" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="detailJudul">Judul Laporan</h3>
@@ -163,28 +163,34 @@
         <button type="button" class="modal-close" onclick="tutupDetail()">✕</button>
       </div>
       <div class="modal-body report-detail-body" style="font-size: 13px;">
-        <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
-        <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
-        <p><strong>Kategori:</strong> <span id="detailKategori">-</span></p>
-        <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
-        <p id="detailVerifikasi">-</p>
-        <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
-        <div class="report-detail-description">
-          <strong>Deskripsi:</strong><br>
-          <span id="detailDeskripsi">-</span>
+        <div class="detail-grid">
+          <span class="detail-label">Pelapor:</span><span class="detail-value" id="detailPelapor">-</span>
+          <span class="detail-label">Lokasi:</span><span class="detail-value" id="detailLokasi">-</span>
+          <span class="detail-label">Kategori:</span><span class="detail-value" id="detailKategori">-</span>
+          <span class="detail-label">Status:</span><span class="detail-value" id="detailStatus">-</span>
+          <span class="detail-label" id="detailVerifikasiLabel">Diverifikasi oleh:</span><span class="detail-value" id="detailVerifikasi">-</span>
+          <span class="detail-label">Tanggal:</span><span class="detail-value" id="detailTanggal">-</span>
         </div>
-        <!-- UNTUK FOTO (galeri multi foto) -->
-        <div id="detailFotoContainer" style="display:none;">
-          <strong>Foto Bukti Kerusakan:</strong>
-          <div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%; margin-top:8px;"></div>
-        </div>
-        
-        <!-- hasil kerja teknisi -->
-        <div id="detailHasil" class="report-detail-result" style="display:none;"></div>
 
-        <!-- riwayat perubahan status -->
-        <div class="report-detail-history">
-          <strong>Riwayat Perubahan Status</strong>
+        <div class="detail-section">
+          <span class="detail-section-label">Deskripsi</span>
+          <div class="detail-box"><span id="detailDeskripsi">-</span></div>
+        </div>
+
+        <div class="detail-section">
+          <span class="detail-section-label">Foto Bukti Kerusakan</span>
+          <div id="detailFotoContainer" style="display:none;">
+            <div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%; margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <span class="detail-section-label">Hasil Kerja Teknisi</span>
+          <div id="detailHasil" class="detail-box detail-box-result" style="display:none;"></div>
+        </div>
+
+        <div class="detail-section">
+          <span class="detail-section-label">Riwayat Perubahan Status</span>
           <div id="detailChangeLog" style="margin-top:8px;"></div>
         </div>
       </div>

@@ -153,26 +153,38 @@
       ? (r.ditolak_oleh || r.diverifikasi_oleh || r.nama_verifikator)
       : (r.diverifikasi_oleh || r.nama_verifikator);
     modal.innerHTML =
-      '<div class="modal-box" style="max-width:560px;max-height:90vh;overflow:auto;">' +
+      '<div class="modal-box modal-detail" style="max-width:560px;max-height:90vh;overflow:auto;">' +
       '<div class="modal-header"><div><h3 class="modal-title">' + esc(r.judul_laporan) + '</h3>' +
       '<span class="modal-subtitle">#' + r.id_pengaduan + ' · ' + esc(r.nama_ruangan) + '</span></div>' +
       '<button type="button" class="modal-close" id="close-modal">&times;</button></div>' +
-      '<div class="modal-body" style="font-size:13px;">' +
-      '<p><strong>Kategori:</strong> ' + esc(r.nama_kategori) + '</p>' +
-      '<p><strong>Status:</strong> <span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></p>' +
+      '<div class="modal-body">' +
+      '<div class="detail-grid">' +
+      '<span class="detail-label">Kategori:</span><span class="detail-value">' + esc(r.nama_kategori) + '</span>' +
+      '<span class="detail-label">Status:</span><span class="detail-value"><span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></span>' +
       (sudahDiputuskan
-        ? '<p><strong>' + (ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:') + '</strong> ' +
-          esc(namaVerifikator || '-') + ' · ' + esc(A.tanggalJam(waktuVerifikasi)) + '</p>'
+        ? '<span class="detail-label">' + (ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:') + '</span>' +
+          '<span class="detail-value">' + esc(namaVerifikator || '-') + ' · ' + esc(A.tanggalJam(waktuVerifikasi)) + '</span>'
         : '') +
-      '<p><strong>Dilaporkan:</strong> ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
-      '<p><strong>Deskripsi:</strong> ' + esc(r.deskripsi) + '</p>' +
-      (r.alasan_penolakan ? '<p style="color:#b91c1c;"><strong>Alasan dikembalikan:</strong> ' + esc(r.alasan_penolakan) + '</p>' : '') +
-      '<p><strong>Dokumentasi foto (' + r.foto_list.length + '):</strong></p>' +
+      '<span class="detail-label">Dilaporkan:</span><span class="detail-value">' + A.tanggalJam(r.tanggal_lapor) + '</span>' +
+      '</div>' +
+      '<div class="detail-section">' +
+      '<span class="detail-section-label">Deskripsi</span>' +
+      '<div class="detail-box"><span class="detail-value">' + esc(r.deskripsi) + '</span></div>' +
+      '</div>' +
+      (r.alasan_penolakan
+        ? '<div class="detail-section">' +
+          '<span class="detail-section-label">Alasan Dikembalikan</span>' +
+          '<div class="detail-box"><span class="detail-value" style="color:#b91c1c;">Alasan dikembalikan: ' + esc(r.alasan_penolakan) + '</span></div>' +
+          '</div>'
+        : '') +
+      '<div class="detail-section">' +
+      '<span class="detail-section-label">Dokumentasi Foto (' + r.foto_list.length + ')</span>' +
       (r.foto_list.length
         ? '<div class="gallery-thumb-grid" style="max-width:100%;">' +
           r.foto_list.map((f, i) => '<img src="' + esc(A.fileUrl(f)) + '" class="thumb-preview" alt="Dokumentasi ' + (i + 1) + '" data-detail-photo-index="' + i + '">').join('') +
           '</div>'
         : '<p class="text-muted">Tidak ada foto.</p>') +
+      '</div>' +
       '</div></div>';
       modal.classList.remove('hidden');
       document.getElementById('close-modal').onclick = () => modal.classList.add('hidden');
