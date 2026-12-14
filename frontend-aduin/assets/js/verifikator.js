@@ -294,7 +294,8 @@
     let aksi = '';
     if (review) {
       aksi = '<button type="button" class="btn btn-success" data-act="terima-hasil">✓ Terima Hasil</button>' +
-             '<button type="button" class="btn btn-danger" data-act="tolak-hasil">Tolak Hasil Perbaikan</button>';
+             '<button type="button" class="btn btn-danger" data-act="tolak-hasil">Tolak Hasil Perbaikan</button>' +
+             '<button type="button" class="btn btn-purple" data-act="teruskan-pusat">Teruskan ke Pusat</button>';
     } else if (ditolak) {
       aksi = '<button type="button" class="btn btn-ghost" data-act="batal-tolak" style="border:1px solid #cbd5e1;">↺ Batal Penolakan</button>';
     }
@@ -779,6 +780,13 @@
       label: 'Alasan pembatalan', placeholder: 'Contoh: Salah menekan tombol tolak.',
       btn: 'Kembalikan ke Antrean', cls: 'btn btn-success', ok: 'Penolakan dibatalkan. Laporan kembali ke antrean verifikasi.',
     },
+    'teruskan-pusat': {
+      title: 'Teruskan ke Pusat', aksi: 'teruskan_pusat',
+      desc: '', // diganti dinamis di bukaModalAksi: "Teruskan laporan #N ke UPA PP Pusat?"
+      label: 'Catatan verifikator (opsional)', placeholder: 'Contoh: Barang tidak ada di ruangan, di luar kewenangan jurusan.',
+      btn: 'Teruskan ke Pusat', cls: 'btn btn-purple', ok: 'Laporan diteruskan ke UPA PP Pusat.',
+      wajibAlasan: false,
+    },
   };
 
   window.bukaModalAksi = function (jenis, l) {
@@ -787,26 +795,33 @@
     aksiAktif = { jenis: jenis, id: l.id_pengaduan };
     setText('aksiTitle', cfg.title);
     setText('aksiTarget', '#' + l.id_pengaduan + ' - ' + l.judul_laporan);
-    setText('aksiDesc', cfg.desc);
+    setText('aksiDesc', cfg.aksi === 'teruskan_pusat'
+      ? 'Teruskan laporan #' + l.id_pengaduan + ' ke UPA PP Pusat?'
+      : cfg.desc);
     setText('aksiLabel', cfg.label);
     const ta = $('aksiAlasan');
     ta.value = ''; ta.placeholder = cfg.placeholder;
     const btn = $('btnAksiKonfirmasi');
-    btn.textContent = cfg.btn; btn.className = cfg.cls;
+    btn.textContent = cfg.btn; btn.className = cfg.cls; btn.disabled = false;
     $('modalAksiStatus').classList.remove('hidden');
   };
   window.tutupModalAksi = function () { $('modalAksiStatus').classList.add('hidden'); aksiAktif = null; };
   window.konfirmasiAksi = async function () {
     if (!aksiAktif) return;
-    const alasan = $('aksiAlasan').value.trim();
-    if (!alasan) { A.showToast('Alasan wajib diisi.', 'error'); return; }
     const cfg = AKSI[aksiAktif.jenis];
+    const alasan = $('aksiAlasan').value.trim();
+    if (cfg.wajibAlasan !== false && !alasan) { A.showToast('Alasan wajib diisi.', 'error'); return; }
+    const btn = $('btnAksiKonfirmasi');
+    btn.disabled = true;
     try {
       await keputusan(aksiAktif.id, cfg.aksi, { alasan: alasan });
       A.showToast(cfg.ok, 'success');
       window.tutupModalAksi();
       await muatUlangRiwayat();
-    } catch (err) { A.showToast(err.message, 'error'); }
+    } catch (err) {
+      if (cfg.aksi === 'teruskan_pusat') btn.textContent = 'Coba lagi';
+      A.showToast(err.message, 'error');
+    } finally { btn.disabled = false; }
   };
 
   /* ---- Modal detail ---- */
