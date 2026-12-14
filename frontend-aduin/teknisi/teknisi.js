@@ -50,14 +50,11 @@
   function kartuTugas(t) {
     const selesai = t.status_tugas === 'Selesai';
     const card = document.createElement('article');
-    card.className = 'glass-card task-card' + (revisiAda ? ' kartu-revisi' : '');
+    card.className = 'glass-card task-card';
     card.dataset.status = t.status_tugas;
 
-    const revisiAda = t.revisi_ke > 0 && t.catatan_revisi && !selesai;
-    const revisiBadge = revisiAda ? '<span class="badge-revisi">Revisi ke-' + t.revisi_ke + '</span>' : '';
-    const revisiNote = revisiAda
-      ? '<div class="revisi-note"><span class="revisi-icon" aria-hidden="true">&#9888;</span><span class="revisi-text">' +
-        esc('Revisi ke-' + t.revisi_ke + ': ' + t.catatan_revisi) + '</span></div>' : '';
+    const revisi = t.revisi_ke > 0 && t.catatan_revisi && !selesai
+      ? '<p style="font-size:12px;color:#b45309;margin:8px 0;">Revisi ke-' + t.revisi_ke + ': ' + esc(t.catatan_revisi) + '</p>' : '';
 
     const tombol = selesai
       ? '<button class="btn btn-ghost" style="width:100%;border:1px solid #cbd5e1;" data-aksi="detail">Lihat Detail Pengerjaan</button>'
@@ -66,7 +63,7 @@
     card.innerHTML =
       '<div class="task-body">' +
       '<h3 class="card-title">' + A.formatJudul(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
-      '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span>' + revisiBadge + '</p>' +
+      '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
       '<div class="task-meta">' +
       '<div class="task-meta-row"><div class="task-meta-icon"><i class="fa-solid fa-location-dot"></i></div><span class="task-meta-text">' + esc(t.nama_ruangan) + '</span></div>' +
       '<div class="task-meta-row"><div class="task-meta-icon"><i class="fa-regular fa-user"></i></div><span class="task-meta-text">' + esc(t.nama_pelapor) + '</span></div>' +
@@ -76,7 +73,7 @@
       '<p class="task-desc">' + esc(t.deskripsi) + '</p>' +
       (t.foto_list.length ? '<div class="task-foto">' + t.foto_list.slice(0, 3).map((f) =>
         '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;"></a>').join('') + '</div>' : '') +
-      revisiNote + tombol + '</div>';
+      revisi + tombol + '</div>';
 
     const btn = card.querySelector('[data-aksi]');
     btn.addEventListener('click', () => (selesai ? window.lihatDetailRiwayat(t.id_pengaduan) : bukaModalUpdate(t.id_pengaduan)));
