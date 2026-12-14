@@ -14,6 +14,8 @@ $statusTugas = defined('PAKSA_STATUS_TUGAS')
     ? PAKSA_STATUS_TUGAS
     : trim((string)($input['status_tugas'] ?? ''));
 $catatan     = trim((string)($input['catatan_teknis'] ?? $input['catatan'] ?? ''));
+$usulPusat   = input_bool($input['usul_pusat'] ?? false);
+$alasanUsul  = trim((string)($input['alasan_usul_pusat'] ?? ''));
 
 if ($idPengaduan <= 0) json_response(null, 'ID pengaduan tidak valid.', 400);
 if ($idTeknisi   <= 0) json_response(null, 'ID teknisi wajib diisi.', 400);
@@ -49,6 +51,22 @@ try {
         json_response(null, 'Laporan ini tidak sedang dalam tahap perbaikan.', 409);
     }
 
+    // Usulan ke Pusat: hanya saat mengirim hasil akhir, alasan wajib 10-500 karakter.
+    if ($usulPusat) {
+        if ($sudahDiterima) {
+            json_response(null, 'Laporan sudah selesai dan tidak dapat diusulkan ke Pusat.', 409);
+        }
+        if ($statusTugas !== 'Selesai') {
+            json_response(null, 'Usulan ke Pusat hanya dapat dikirim bersama hasil akhir pengerjaan.', 400);
+        }
+        $panjangAlasan = panjang_karakter($alasanUsul);
+        if ($panjangAlasan < 10 || $panjangAlasan > 500) {
+            json_response(null, 'Alasan usul ke Pusat wajib diisi minimal 10 sampai 500 karakter.', 400);
+        }
+    } else {
+        $alasanUsul = '';
+    }
+
     // ============================================================
     // 3) VALIDASI SERVER-SIDE: FOTO HASIL WAJIB SAAT SELESAI
     // ============================================================
@@ -57,7 +75,8 @@ try {
                        && !empty($_FILES['foto_hasil']['name'])
                        && (int)($_FILES['foto_hasil']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK;
 
-    if ($statusTugas === 'Selesai' && !$adaUploadFotoHasil && $fotoHasilExisting === '') {
+    // Foto hasil wajib saat selesai biasa; pada usulan ke Pusat foto bersifat opsional.
+    if ($statusTugas === 'Selesai' && !$usulPusat && !$adaUploadFotoHasil && $fotoHasilExisting === '') {
         json_response(null, 'Foto hasil pengerjaan wajib diisi.', 400);
     }
 

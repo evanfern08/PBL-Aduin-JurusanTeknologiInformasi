@@ -98,6 +98,19 @@ function potong_teks(string $teks, int $maks): string {
     return count($m[0]) > $maks ? implode('', array_slice($m[0], 0, $maks - 3)) . '...' : $teks;
 }
 
+// Panjang teks dalam karakter (bukan byte), aman UTF-8
+function panjang_karakter(string $teks): int {
+    if (preg_match_all('/./us', $teks, $m) === false) return strlen($teks);
+    return count($m[0]);
+}
+
+// Baca nilai boolean dari input (JSON/FormData): true, 1, "1", "true", "on"
+function input_bool($nilai): bool {
+    if ($nilai === true || $nilai === 1) return true;
+    if (is_string($nilai)) return in_array(strtolower(trim($nilai)), ['1', 'true', 'on', 'yes'], true);
+    return false;
+}
+
 function ini_bytes(string $val): int {
     $val  = trim($val);
     if ($val === '') return 0;
@@ -399,6 +412,9 @@ function sql_pengaduan_select(): string {
                    pt.id_teknisi, ut.nama AS nama_teknisi,
                    pt.waktu_mulai, pt.waktu_selesai, pt.catatan_teknisi,
                    pt.foto_hasil, pt.foto_sebelum, pt.revisi_ke, pt.catatan_revisi,
+                   COALESCE(pt.usul_pusat, false) AS usul_pusat,
+                   pt.alasan_usul_pusat, pt.usul_pusat_at,
+                   pusat.diteruskan_oleh,
                    CASE
                        WHEN pt.id_penanganan IS NULL THEN NULL
                        WHEN pt.waktu_selesai IS NOT NULL THEN 'Selesai'
@@ -461,6 +477,15 @@ function sql_pengaduan_select(): string {
                 ORDER BY rs.\"timestamp\" ASC, rs.id_riwayat ASC
                 LIMIT 1
             ) verifikasi ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT changed_by.nama AS diteruskan_oleh
+                FROM riwayat_status rs
+                JOIN users changed_by ON changed_by.id_user = rs.changed_by
+                WHERE rs.id_pengaduan = p.id_pengaduan
+                  AND rs.status_baru = 'Diteruskan ke Pusat'
+                ORDER BY rs.\"timestamp\" DESC, rs.id_riwayat DESC
+                LIMIT 1
+            ) pusat ON TRUE
             LEFT JOIN penanganan_tugas pt ON pt.id_pengaduan = p.id_pengaduan
             LEFT JOIN users ut        ON pt.id_teknisi  = ut.id_user";
 }
@@ -500,6 +525,7 @@ function format_pengaduan(array $row): array {
         'diteruskan_ke_pusat_at',
         'menunggu_review_at',
         'selesai_at',
+        'usul_pusat_at',
     ] as $field) {
         if (array_key_exists($field, $row)) {
             $row[$field] = timestamp_iso8601_jakarta($row[$field]);
@@ -515,6 +541,10 @@ function format_pengaduan(array $row): array {
     $row['id_verifikator'] = $row['id_verifikator'] !== null ? (int)$row['id_verifikator'] : null;
     $row['id_teknisi']    = $row['id_teknisi'] !== null ? (int)$row['id_teknisi'] : null;
     $row['revisi_ke']     = (int)($row['revisi_ke'] ?? 0);
+    $usul = $row['usul_pusat'] ?? false;
+    $row['usul_pusat']    = $usul === true || $usul === 1 || $usul === '1' || $usul === 't' || $usul === 'true';
+    if (!array_key_exists('alasan_usul_pusat', $row)) $row['alasan_usul_pusat'] = null;
+    if (!array_key_exists('usul_pusat_at', $row)) $row['usul_pusat_at'] = null;
     $row['foto_list']     = daftar_foto($row['foto_bukti'] ?? null);
     return $row;
 }
