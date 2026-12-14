@@ -2822,24 +2822,23 @@ select.glass-input { cursor: pointer; }
   .main-content.has-sidebar-toggle .page-header {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.96);
+    background: #ffffff;
     border-bottom: 1px solid var(--line);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
   }
 
-  .content-header > div:not(.header-actions),
-  .page-header > div:not(.header-actions) {
+  .content-header > div:not(.header-actions):not(.session-badge),
+  .page-header > div:not(.header-actions):not(.session-badge) {
     min-width: 0;
     width: auto;
     flex: 1 1 0%;
@@ -2856,15 +2855,21 @@ select.glass-input { cursor: pointer; }
 
   .header-breadcrumb {
     display: block;
+    min-width: 0;
     line-height: 1.4;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .header-title,
   .page-title {
+    min-width: 0;
     margin-top: 2px;
     line-height: 1.25;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .content-header > .header-actions,
@@ -2890,7 +2895,7 @@ select.glass-input { cursor: pointer; }
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    padding: 0 16px 24px;
+    padding: 16px 16px 24px;
     gap: 16px;
   }
 
@@ -2993,7 +2998,7 @@ select.glass-input { cursor: pointer; }
   .settings-content {
     box-sizing: border-box;
     width: 100%;
-    padding: 0 16px 24px;
+    padding: 16px 16px 24px;
   }
 
   .sarpras-toolbar-card {
@@ -3051,8 +3056,9 @@ select.glass-input { cursor: pointer; }
 
 @media (max-width: 560px) {
   .report-list-header {
-    align-items: stretch;
-    flex-direction: column;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
   }
 
   .report-list-header .report-list-create { width: 100%; }
