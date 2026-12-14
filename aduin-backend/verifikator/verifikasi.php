@@ -47,19 +47,19 @@ try {
     }
 
     $syarat = [
-        'setujui_teknisi' => 'Menunggu Verifikasi',
-        'teruskan_pusat'  => 'Menunggu Verifikasi',
-        'tolak'           => 'Menunggu Verifikasi',
-        'batal_tolak'     => 'Ditolak',
-        'terima_hasil'    => 'Menunggu Review Hasil',
-        'tolak_hasil'     => 'Menunggu Review Hasil',
-        'selesai_pusat'   => 'Diteruskan ke Pusat',
+        'setujui_teknisi' => ['Menunggu Verifikasi'],
+        'teruskan_pusat'  => ['Menunggu Verifikasi', 'Menunggu Review Hasil'],
+        'tolak'           => ['Menunggu Verifikasi'],
+        'batal_tolak'     => ['Ditolak'],
+        'terima_hasil'    => ['Menunggu Review Hasil'],
+        'tolak_hasil'     => ['Menunggu Review Hasil'],
+        'selesai_pusat'   => ['Diteruskan ke Pusat'],
     ];
     if (!isset($syarat[$aksi])) {
         json_response(null, 'Aksi verifikasi tidak dikenali.', 400);
     }
-    if ($statusUi !== $syarat[$aksi]) {
-        json_response(null, "Aksi tidak dapat dilakukan: status laporan saat ini \"$statusUi\", seharusnya \"{$syarat[$aksi]}\".", 409);
+    if (!in_array($statusUi, $syarat[$aksi], true)) {
+        json_response(null, "Aksi tidak dapat dilakukan: status laporan saat ini \"$statusUi\", seharusnya \"" . implode('" atau "', $syarat[$aksi]) . "\".", 409);
     }
     if (in_array($aksi, ['tolak', 'batal_tolak', 'tolak_hasil'], true) && $alasan === '') {
         json_response(null, 'Alasan wajib diisi.', 400);
@@ -106,11 +106,35 @@ try {
             break;
 
         case 'teruskan_pusat':
-            $pdo->prepare("UPDATE pengaduan SET status = 'Diteruskan ke Pusat', id_verifikator = :v, alasan_penolakan = NULL
-                           WHERE id_pengaduan = :id")
-                ->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
-            catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Diteruskan ke Pusat',
-                'Laporan diteruskan ke UPA PP Pusat' . ($alasan !== '' ? '. ' . $alasan : '.'));
+            // Guard atomik dalam satu transaksi: hanya dari "Menunggu Verifikasi"
+            // atau "Menunggu Review Hasil" (status turunan: 'Diproses' + tugas selesai,
+            // lihat sql_status_ui_case() di fungsi.php), supaya klik ganda / dua
+            // verifikator sekaligus tidak memproses dua kali.
+            $stmtPusat = $pdo->prepare("UPDATE pengaduan p
+                                       SET status = 'Diteruskan ke Pusat', id_verifikator = :v, alasan_penolakan = NULL
+                                       WHERE p.id_pengaduan = :id
+                                         AND (p.status = 'Menunggu Verifikasi'
+                                              OR (p.status = 'Diproses' AND EXISTS (
+                                                      SELECT 1 FROM penanganan_tugas pt
+                                                      WHERE pt.id_pengaduan = p.id_pengaduan
+                                                        AND pt.waktu_selesai IS NOT NULL))
+                                              OR lower(replace(p.status, ' ', '_')) IN ('menunggu_validasi', 'menunggu_review_hasil'))");
+            $stmtPusat->execute([':v' => $idVerifikator, ':id' => $idPengaduan]);
+            if ($stmtPusat->rowCount() === 0) {
+                $pdo->rollBack();
+                json_response(null, 'Status laporan sudah berubah. Muat ulang halaman lalu coba lagi.', 409);
+            }
+            // Notifikasi pelapor diturunkan dari baris riwayat_status ini
+            // (lihat pelapor/notifikasi.php), jadi tidak ada langkah notifikasi terpisah.
+            if ($statusUi === 'Menunggu Review Hasil') {
+                catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Diteruskan ke Pusat',
+                    'Laporan #' . $idPengaduan . ' diteruskan ke UPA PP Pusat dari tahap review hasil.'
+                    . ($alasan !== '' ? ' ' . $alasan : '')
+                    . ' Tugas #' . $idPengaduan . ' dialihkan ke Pusat.');
+            } else {
+                catat_riwayat($pdo, $idPengaduan, $idVerifikator, 'Diteruskan ke Pusat',
+                    'Laporan diteruskan ke UPA PP Pusat' . ($alasan !== '' ? '. ' . $alasan : '.'));
+            }
             $pesan = 'Laporan diteruskan ke UPA PP Pusat.';
             break;
 
