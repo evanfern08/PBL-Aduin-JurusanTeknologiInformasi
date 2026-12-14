@@ -93,7 +93,7 @@
   </div>
     <!-- MODAL DETAIL PENGADUAN -->
   <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupDetail()">
-    <div class="modal-box modal-detail" onclick="event.stopPropagation()">
+    <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="detailJudul">Judul Laporan</h3>
@@ -103,26 +103,26 @@
       </div>
       
             <div class="modal-body" style="font-size: 13px;">
-        <div class="detail-grid">
-          <span class="detail-label">Lokasi:</span><span class="detail-value" id="detailLokasi">-</span>
-          <span class="detail-label">Pelapor:</span><span class="detail-value" id="detailPelapor">-</span>
-          <span class="detail-label">Status:</span><span class="detail-value" id="detailStatus">-</span>
-          <span class="detail-label">Tanggal:</span><span class="detail-value" id="detailTanggal">-</span>
-        </div>
+        <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
+        <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
+        <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
+        <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
 
-        <div class="detail-section">
+        <!-- TAMBAHKAN BAGIAN FOTO INI -->
+        <div style="margin-top: 16px;">
           <span class="detail-section-label">Foto Sebelum (dari Pelapor)</span>
           <div id="detailFotoSebelum" class="detail-photo-grid"></div>
         </div>
 
-        <div class="detail-section">
+        <div style="margin-top: 16px; margin-bottom: 16px;">
           <span class="detail-section-label">Foto Hasil Pengerjaan (Teknisi)</span>
           <div id="detailFotoSesudah" class="detail-photo-grid"></div>
         </div>
+        <!-- BATAS TAMBAHAN FOTO -->
 
-        <div class="detail-section">
-          <span class="detail-section-label">Catatan Teknisi</span>
-          <div class="detail-box"><span id="detailDeskripsi">-</span></div>
+        <div style="margin-top: 12px; padding: 12px; background: #f8fafc; border-radius: 8px;">
+          <strong>Catatan Teknisi:</strong><br>
+          <span id="detailDeskripsi">-</span>
         </div>
       </div>
 

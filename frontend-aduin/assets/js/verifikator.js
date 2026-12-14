@@ -830,23 +830,19 @@
     const waktuVerifikasi = ditolak
       ? (d.ditolak_at || d.diverifikasi_at || d.tanggal_verifikasi)
       : (d.diverifikasi_at || d.tanggal_verifikasi);
-    setText('detailVerifikasiLabel', ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:');
-    setText('detailVerifikasi', (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
+    setText('detailVerifikasi', (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
+      (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
     setText('detailTanggal', A.tanggalJam(d.tanggal_lapor));
     setText('detailDeskripsi', d.deskripsi || '-');
 
     const fotoBox = $('detailFotoContainer');
-    const fotoGrid = $('detailFotoGrid');
-    if (fotoBox && fotoGrid) {
+    if (fotoBox) {
       if (d.foto_list.length) {
         fotoBox.style.display = 'block';
-        fotoGrid.innerHTML = d.foto_list.map(function (f, i) {
-          return '<img src="' + esc(A.fileUrl(f)) + '" class="thumb-preview" alt="Foto kerusakan ' + (i + 1) + '">';
-        }).join('');
-      } else {
-        fotoBox.style.display = 'none';
-        fotoGrid.innerHTML = '';
-      }
+        fotoBox.innerHTML = '<strong>Foto Bukti Kerusakan:</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+          d.foto_list.map((f) => '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) +
+            '" alt="Foto kerusakan" style="height:110px;border-radius:8px;border:1px solid #e2e8f0;object-fit:cover;"></a>').join('') + '</div>';
+      } else { fotoBox.style.display = 'none'; fotoBox.innerHTML = ''; }
     }
 
     const hasil = $('detailHasil');
@@ -855,8 +851,8 @@
         hasil.style.display = 'block';
         const foto = (judul, p) => p ? '<div style="margin-top:8px;"><em>' + judul + '</em><br><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
           '" alt="' + judul + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></div>' : '';
-        hasil.innerHTML = esc(d.catatan_teknisi || '-') +
-          foto('Foto Sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
+        hasil.innerHTML = '<strong>Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + ':</strong><br>' +
+          esc(d.catatan_teknisi || '-') + foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
       } else { hasil.style.display = 'none'; }
     }
 

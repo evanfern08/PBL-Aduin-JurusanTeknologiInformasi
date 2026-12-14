@@ -92,7 +92,7 @@
   </div>
     <!-- MODAL DETAIL PENGADUAN -->
 <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupDetail()">
-  <div class="modal-box modal-box-scroll modal-detail" onclick="event.stopPropagation()">
+  <div class="modal-box modal-box-scroll" onclick="event.stopPropagation()">
 
     <!-- HEADER (sticky, shrink-0) -->
     <div class="modal-header">
@@ -105,26 +105,29 @@
 
     <!-- BODY (scroll independen) -->
     <div class="modal-body" style="font-size: 13px;">
-      <div class="detail-grid">
-        <span class="detail-label">Lokasi:</span><span class="detail-value" id="detailLokasi">-</span>
-        <span class="detail-label">Pelapor:</span><span class="detail-value" id="detailPelapor">-</span>
-        <span class="detail-label">Status:</span><span class="detail-value" id="detailStatus">-</span>
-        <span class="detail-label">Tanggal:</span><span class="detail-value" id="detailTanggal">-</span>
+      <div>
+        <p style="margin: 0 0 6px;"><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
+        <p style="margin: 0 0 6px;"><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
+        <p style="margin: 0 0 6px;"><strong>Status:</strong> <span id="detailStatus">-</span></p>
+        <p style="margin: 0;"><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
       </div>
 
-      <div class="detail-section">
+      <!-- FOTO SEBELUM (dari pelapor) -->
+      <div>
         <span class="detail-section-label">Foto Sebelum (dari Pelapor)</span>
         <div id="detailFotoSebelum" class="detail-photo-grid"></div>
       </div>
 
-      <div class="detail-section">
+      <!-- FOTO SESUDAH (hasil teknisi) -->
+      <div>
         <span class="detail-section-label">Foto Hasil Pengerjaan (Teknisi)</span>
         <div id="detailFotoSesudah" class="detail-photo-grid"></div>
       </div>
 
-      <div class="detail-section">
-        <span class="detail-section-label">Catatan Teknisi</span>
-        <div class="detail-box"><span id="detailDeskripsi" style="white-space: pre-wrap; word-break: break-word;">-</span></div>
+      <!-- CATATAN TEKNISI -->
+      <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
+        <span class="detail-section-label" style="margin-bottom: 4px;">Catatan Teknisi</span>
+        <span id="detailDeskripsi" style="white-space: pre-wrap; word-break: break-word;">-</span>
       </div>
     </div>
 
