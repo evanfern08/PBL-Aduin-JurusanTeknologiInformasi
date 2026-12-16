@@ -335,6 +335,7 @@ function profil_lengkap(PDO $pdo, int $idUser): ?array {
     $jabatanDefault = [
         'mahasiswa' => 'Mahasiswa', 'dosen' => 'Dosen',
         'sekjur' => 'Sekretaris Jurusan', 'teknisi' => 'Teknisi',
+        'superadmin' => 'Super Admin',
     ];
 
     return [
@@ -356,6 +357,126 @@ function profil_lengkap(PDO $pdo, int $idUser): ?array {
 // Cek password: mendukung hash bcrypt maupun teks biasa (data lama)
 function cek_password(string $input, string $tersimpan): bool {
     return hash_equals($tersimpan, $input) || password_verify($input, $tersimpan);
+}
+
+// Normalisasi nilai boolean dari PostgreSQL/PDO
+function pg_bool($val): bool {
+    if (is_bool($val)) return $val;
+    if (is_int($val)) return $val !== 0;
+    return in_array(strtolower(trim((string)$val)), ['1', 't', 'true', 'yes', 'on'], true);
+}
+
+function superadmin_base64url_encode(string $data): string {
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function superadmin_base64url_decode(string $data): ?string {
+    if ($data === '' || preg_match('/^[A-Za-z0-9_-]+$/', $data) !== 1) {
+        return null;
+    }
+    $pad = (4 - (strlen($data) % 4)) % 4;
+    $decoded = base64_decode(strtr($data, '-_', '+/') . str_repeat('=', $pad), true);
+    return $decoded === false ? null : $decoded;
+}
+
+function superadmin_secret(): string {
+    $secret = getenv('ADUIN_ADMIN_SECRET');
+    if ($secret === false || $secret === '') {
+        $secret = $_ENV['ADUIN_ADMIN_SECRET'] ?? $_SERVER['ADUIN_ADMIN_SECRET'] ?? '';
+    }
+    $secret = (string)$secret;
+    if (trim($secret) === '') {
+        json_response(null, 'Konfigurasi keamanan Super Admin (ADUIN_ADMIN_SECRET) belum diatur di server.', 500);
+    }
+    return $secret;
+}
+
+// Buat token HMAC-SHA256 berumur 2 jam khusus untuk sesi Super Admin
+function buat_token_superadmin(int $idUser, int $ttlDetik = 7200): string {
+    $now = time();
+    $payload = json_encode([
+        'id_user' => $idUser,
+        'peran'   => 'superadmin',
+        'iat'     => $now,
+        'exp'     => $now + $ttlDetik,
+    ], JSON_UNESCAPED_SLASHES);
+    if ($payload === false) {
+        json_response(null, 'Gagal membuat token Super Admin.', 500);
+    }
+    $payloadB64 = superadmin_base64url_encode($payload);
+    $sigRaw     = hash_hmac('sha256', $payloadB64, superadmin_secret(), true);
+    return $payloadB64 . '.' . superadmin_base64url_encode($sigRaw);
+}
+
+function ambil_bearer_token(): ?string {
+    $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if ($auth === '' && function_exists('getallheaders')) {
+        foreach (getallheaders() as $k => $v) {
+            if (strcasecmp((string)$k, 'Authorization') === 0) {
+                $auth = (string)$v;
+                break;
+            }
+        }
+    }
+    if (!preg_match('/^\s*Bearer\s+(\S+)\s*$/i', (string)$auth, $m)) {
+        return null;
+    }
+    return $m[1];
+}
+
+/**
+ * Guard endpoint Super Admin: memverifikasi Bearer token HMAC-SHA256, masa berlaku,
+ * lalu memastikan di DB bahwa pengguna masih berstatus aktif dan berperan superadmin.
+ */
+function ambil_superadmin(PDO $pdo): array {
+    $token = ambil_bearer_token();
+    if ($token === null) {
+        json_response(null, 'Token autentikasi Super Admin wajib disertakan.', 401);
+    }
+
+    $parts = explode('.', $token);
+    if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        json_response(null, 'Format token tidak valid.', 401);
+    }
+    [$payloadB64, $sigB64] = $parts;
+
+    $sigRaw = superadmin_base64url_decode($sigB64);
+    $expectedRaw = hash_hmac('sha256', $payloadB64, superadmin_secret(), true);
+    if ($sigRaw === null || !hash_equals($expectedRaw, $sigRaw)) {
+        json_response(null, 'Tanda tangan token tidak valid.', 401);
+    }
+
+    $payloadJson = superadmin_base64url_decode($payloadB64);
+    $claims = $payloadJson !== null ? json_decode($payloadJson, true) : null;
+    if (!is_array($claims)) {
+        json_response(null, 'Isi token tidak valid.', 401);
+    }
+
+    $idUser = (int)($claims['id_user'] ?? 0);
+    $peran  = (string)($claims['peran'] ?? '');
+    $exp    = (int)($claims['exp'] ?? 0);
+
+    if ($idUser <= 0 || $peran !== 'superadmin') {
+        json_response(null, 'Akses ditolak: token bukan milik Super Admin.', 403);
+    }
+    if ($exp < time()) {
+        json_response(null, 'Sesi Super Admin telah kedaluwarsa. Silakan login ulang.', 401);
+    }
+
+    $stmt = $pdo->prepare("SELECT id_user, nama, email, role, foto_user, aktif FROM users WHERE id_user = :id");
+    $stmt->execute([':id' => $idUser]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        json_response(null, 'Akun Super Admin tidak ditemukan.', 401);
+    }
+    if ($user['role'] !== 'superadmin') {
+        json_response(null, 'Akses ditolak: akun ini tidak memiliki hak sebagai Super Admin.', 403);
+    }
+    if (!pg_bool($user['aktif'])) {
+        json_response(null, 'Akun Super Admin sedang dinonaktifkan.', 403);
+    }
+
+    return $user;
 }
 
 /* ======================================================================

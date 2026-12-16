@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard - ADUIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+
+  <div class="dashboard-wrapper">
+
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-blue" id="sidebarBlue">
+      <div class="sidebar-top">
+        <a href="dashboard.html" class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="sidebar-brand-title">ADUIN</h1>
+            <p class="sidebar-brand-subtitle">Super Admin</p>
+          </div>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Menu utama Super Admin">
+          <a href="dashboard.html" class="nav-link active" aria-current="page">
+            <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="../pengaturan.html" class="nav-link">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            <span>Pengaturan</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user-card">
+          <div class="user-avatar-sm role-superadmin">SA</div>
+          <div class="sidebar-user-info">
+            <h4 class="sidebar-user-name">Super Admin</h4>
+            <p class="sidebar-user-role">Super Admin</p>
+          </div>
+        </div>
+        <a href="../login.html" class="btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <header class="content-header">
+        <div>
+          <span class="header-breadcrumb">Super Admin / <strong>Dashboard</strong></span>
+          <h1 class="header-title">Panel Super Admin ADUIN</h1>
+        </div>
+        <div class="header-actions">
+          <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Super Admin</span>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <section class="glass-card">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div>
+              <h2 class="card-title">Ringkasan Sistem Akun</h2>
+              <p class="card-subtitle">Pantau distribusi akun terdaftar per peran di sistem ADUIN.</p>
+            </div>
+          </div>
+          <p id="dashboardStatusMsg" class="text-muted" style="margin: 10px 0 0; font-size: 13px;" hidden></p>
+        </section>
+
+        <section class="metric-grid" aria-label="Ringkasan akun per peran">
+          <div class="glass-card metric-card">
+            <span class="metric-label">Total Akun</span>
+            <strong class="metric-value" id="metricTotal">–</strong>
+            <span class="metric-note" id="noteNonaktif">Memuat data...</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Pelapor</span>
+            <strong class="metric-value" id="metricPelapor">–</strong>
+            <span class="metric-note" id="notePelaporDetail">Mahasiswa &amp; Dosen</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Verifikator</span>
+            <strong class="metric-value" id="metricVerifikator">–</strong>
+            <span class="metric-note">Sekjur / Kajur</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Teknisi</span>
+            <strong class="metric-value" id="metricTeknisi">–</strong>
+            <span class="metric-note">Petugas perbaikan</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Super Admin</span>
+            <strong class="metric-value" id="metricSuperadmin">–</strong>
+            <span class="metric-note">Administrator sistem</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Belum Verifikasi Email</span>
+            <strong class="metric-value" id="metricBelumVerif">–</strong>
+            <span class="metric-note">Pelapor menunggu OTP</span>
+          </div>
+          <div class="glass-card metric-card">
+            <span class="metric-label">Akun Nonaktif</span>
+            <strong class="metric-value" id="metricNonaktif">–</strong>
+            <span class="metric-note">Diblokir dari login</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+
+</html>

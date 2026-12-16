@@ -31,7 +31,7 @@ if ($id === '' || $password === '') {
 }
 
 try {
-    $sql = "SELECT u.id_user, u.password, u.email, u.role, u.email_terverifikasi
+    $sql = "SELECT u.id_user, u.password, u.email, u.role, u.email_terverifikasi, u.aktif
             FROM users u
             LEFT JOIN mahasiswa m ON m.id_user = u.id_user
             LEFT JOIN dosen d     ON d.id_user = u.id_user
@@ -47,6 +47,10 @@ try {
 
     if (!$user || !cek_password($password, $user['password'])) {
         json_response(null, 'ID/Email atau password salah.', 401);
+    }
+
+    if (!pg_bool($user['aktif'])) {
+        json_response(null, 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin.', 403);
     }
 
     // Mahasiswa/dosen wajib verifikasi email (OTP) dulu. Teknisi & sekjur dibuat admin, dikecualikan.
@@ -68,6 +72,10 @@ try {
     if (!password_get_info($user['password'])['algo']) {
         $up = $pdo->prepare("UPDATE users SET password = :p WHERE id_user = :id");
         $up->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => $user['id_user']]);
+    }
+
+    if ($profil['role'] === 'superadmin') {
+        $profil['token'] = buat_token_superadmin((int)$profil['id_user']);
     }
 
     json_response($profil, 'Login berhasil.');

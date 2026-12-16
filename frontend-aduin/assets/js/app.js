@@ -293,6 +293,10 @@
       ['Daftar Laporan', 'teknisi/riwayat.html', 'fa-solid fa-clipboard-list'],
       ['Pengaturan', 'pengaturan.html', 'fa-solid fa-gear'],
     ],
+    'Super Admin': [
+      ['Dashboard', 'superadmin/dashboard.html', 'fa-solid fa-border-all'],
+      ['Pengaturan', 'pengaturan.html', 'fa-solid fa-gear'],
+    ],
   };
 
   async function initPengaturanPage() {
@@ -308,7 +312,12 @@
     const brand = document.querySelector('.sidebar-brand');
     if (brand) brand.href = A.HOME[peran];
 
-    const roleClass = { Pelapor: 'role-pelapor', Verifikator: 'role-verifikator', Teknisi: 'role-teknisi' }[peran];
+    const roleClass = {
+      Pelapor: 'role-pelapor',
+      Verifikator: 'role-verifikator',
+      Teknisi: 'role-teknisi',
+      'Super Admin': 'role-superadmin',
+    }[peran] || 'role-pelapor';
     const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '–'; };
     const avatarEls = ['sidebarAvatar', 'profileAvatar'].map((id) => document.getElementById(id)).filter(Boolean);
     avatarEls.forEach((el) => el.classList.add(roleClass));

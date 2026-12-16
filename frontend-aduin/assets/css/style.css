@@ -1896,6 +1896,12 @@ select.glass-input { cursor: pointer; }
   color: #047857;
 }
 
+.profile-avatar-large.role-superadmin,
+.user-avatar-sm.role-superadmin {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
 /* Email (tanpa label) */
 .profile-email {
   width: 100%;

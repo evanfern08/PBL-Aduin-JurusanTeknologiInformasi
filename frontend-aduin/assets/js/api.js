@@ -15,14 +15,17 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
 
   /* ====================== SESI ====================== */
   const SESSION_KEY = 'aduin_session';
-  const ROLE_MAP = { mahasiswa: 'Pelapor', dosen: 'Pelapor', sekjur: 'Verifikator', teknisi: 'Teknisi' };
-  const HOME = { Pelapor: 'pelapor/index.html', Verifikator: 'verifikator/index.html', Teknisi: 'teknisi/index.html' };
+  const ROLE_MAP = { mahasiswa: 'Pelapor', dosen: 'Pelapor', sekjur: 'Verifikator', teknisi: 'Teknisi', superadmin: 'Super Admin' };
+  const HOME = { Pelapor: 'pelapor/index.html', Verifikator: 'verifikator/index.html', Teknisi: 'teknisi/index.html', 'Super Admin': 'superadmin/dashboard.html' };
 
   function getSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
   }
   function saveSession(profil) {
+    const prev = getSession();
+    const token = profil.token || (prev && prev.id_user === profil.id_user && prev.role === profil.role ? prev.token : undefined);
     const s = Object.assign({}, profil, { peran: ROLE_MAP[profil.role] || 'Pelapor' });
+    if (token) s.token = token;
     localStorage.setItem(SESSION_KEY, JSON.stringify(s));
     return s;
   }
@@ -33,6 +36,7 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     if (p.indexOf('/pelapor/') !== -1) return 'Pelapor';
     if (p.indexOf('/verifikator/') !== -1) return 'Verifikator';
     if (p.indexOf('/teknisi/') !== -1) return 'Teknisi';
+    if (p.indexOf('/superadmin/') !== -1) return 'Super Admin';
     return null;
   }
 
@@ -60,6 +64,10 @@ const API_BASE = 'https://pbl-aduin-jurusanteknologiinformasi-eta.vercel.app';
     }
 
     const opts = { method: method, headers: {}, credentials: 'same-origin' };
+    const sesi = getSession();
+    if (sesi && sesi.token) {
+      opts.headers['Authorization'] = 'Bearer ' + sesi.token;
+    }
     if (data instanceof FormData) {
       opts.body = data;
     } else if (data !== undefined && data !== null) {
