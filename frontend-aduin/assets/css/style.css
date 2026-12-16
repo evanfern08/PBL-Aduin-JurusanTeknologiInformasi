@@ -1235,6 +1235,8 @@ select.glass-input { cursor: pointer; }
 }
 
 .modal-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0; }
+.judul-kategori { color: #0284c7; font-weight: 600; }
+.judul-isi { color: var(--navy); font-weight: 800; }
 .modal-subtitle { display: block; font-size: 11px; font-family: monospace; color: var(--muted); margin-top: 3px; }
 .modal-text { font-size: 13px; color: var(--muted); margin: 0; }
 

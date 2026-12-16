@@ -38,6 +38,14 @@
     countUpFrames.set(element, requestAnimationFrame(animasikan));
   };
 
+  A.formatJudul = function (judul) {
+    const raw = String(judul == null ? '' : judul);
+    const pemisah = raw.indexOf(': ');
+    if (pemisah === -1) return A.escapeHtml(raw);
+    return '<span class="judul-kategori">' + A.escapeHtml(raw.slice(0, pemisah + 1)) +
+      '</span> <span class="judul-isi">' + A.escapeHtml(raw.slice(pemisah + 2)) + '</span>';
+  };
+
   /* ==========================================================================
      1. SIDEBAR RESPONSIF (HAMBURGER)
      ========================================================================== */

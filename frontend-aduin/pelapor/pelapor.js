@@ -105,7 +105,7 @@
 
     let html =
       '<div class="riwayat-head"><div>' +
-      '<h3 class="riwayat-title">' + esc(r.judul_laporan) + '<span class="riwayat-code">#' + r.id_pengaduan + '</span></h3>' +
+      '<h3 class="riwayat-title">' + A.formatJudul(r.judul_laporan) + '<span class="riwayat-code">#' + r.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(r.nama_ruangan) + ' · ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
       '<p class="riwayat-meta">Pelapor: ' + esc(r.nama_pelapor) + ' · ' + esc(r.nama_kategori) + '</p></div>' +
       '<span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></div>';
@@ -157,7 +157,7 @@
       : (r.diverifikasi_oleh || r.nama_verifikator);
     modal.innerHTML =
       '<div class="modal-box modal-box-scroll modal-detail" style="max-width:560px;">' +
-      '<div class="modal-header"><div><h3 class="modal-title">' + esc(r.judul_laporan) + '</h3>' +
+      '<div class="modal-header"><div><h3 class="modal-title">' + A.formatJudul(r.judul_laporan) + '</h3>' +
       '<span class="modal-subtitle">#' + r.id_pengaduan + ' · ' + esc(r.nama_ruangan) + '</span></div>' +
       '<button type="button" class="modal-close" id="close-modal">&times;</button></div>' +
       '<div class="modal-body detail-modal-body">' +

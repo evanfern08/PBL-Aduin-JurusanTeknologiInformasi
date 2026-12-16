@@ -135,7 +135,7 @@
         '<td><span class="cell-name" style="display:block;">' + esc(l.nama_ruangan) + '</span>' +
         '<span class="cell-meta" style="display:block;margin-top:3px;">Lantai ' + l.lantai + '</span></td>' +
         '<td><span class="status-pill">' + esc(l.nama_kategori) + '</span>' +
-        '<span class="cell-meta" style="display:block;margin-top:6px;">' + esc(l.judul_laporan) + '</span>' +
+        '<span class="cell-meta" style="display:block;margin-top:6px;">' + A.formatJudul(l.judul_laporan) + '</span>' +
         '<span class="cell-meta" style="display:block;">' + A.tanggalJam(l.tanggal_lapor) + '</span></td>' +
         '<td class="text-center">' + foto + '</td><td class="text-right">' + aksi + '</td>';
 
@@ -314,7 +314,7 @@
     }
 
     card.innerHTML =
-      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + esc(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
+      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + A.formatJudul(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(l.nama_ruangan) + ' · Pelapor: ' + esc(l.nama_pelapor) + ' · ' + A.tanggalJam(l.tanggal_lapor) + '</p></div>' +
       (usulPusat ? '<span class="status-pill" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;">Usulan ke Pusat</span>' : '') +
       '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span></div>' + catatan +
@@ -835,7 +835,8 @@
     try { d = await API.get('verifikator/detail.php', { id: id }); }
     catch (err) { A.showToast(err.message, 'error'); return; }
 
-    setText('detailJudul', d.judul_laporan);
+    const detailJudul = $('detailJudul');
+    if (detailJudul) detailJudul.innerHTML = A.formatJudul(d.judul_laporan);
     setText('detailId', '#' + d.id_pengaduan);
     setText('detailPelapor', d.nama_pelapor + (d.identitas_pelapor ? ' (' + d.identitas_pelapor + ')' : ''));
     setText('detailLokasi', d.nama_ruangan);
