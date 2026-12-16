@@ -24,6 +24,7 @@
     limit: 20,
     total: 0,
     totalPages: 1,
+    deletingId: null,
   };
 
   let searchTimer = null;
@@ -162,6 +163,17 @@
 
     document.getElementById('btnRefreshExplorer').disabled = false;
     document.getElementById('btnExportCsv').disabled = false;
+
+    const perms = tbl.permissions || {};
+    const btnTambah = document.getElementById('btnTambahRow');
+    if (btnTambah) {
+      btnTambah.classList.toggle('hidden', !perms.insert);
+    }
+  }
+
+  function hasRowActions() {
+    const perms = (state.activeTable && state.activeTable.permissions) || {};
+    return Boolean(perms.update || perms.delete);
   }
 
   function renderHeadTabel() {
@@ -171,6 +183,11 @@
     state.columns.forEach((col) => {
       tr.appendChild(el('th', null, col.label));
     });
+    if (hasRowActions()) {
+      const thAksi = el('th', 'text-right', 'Aksi');
+      thAksi.style.width = '110px';
+      tr.appendChild(thAksi);
+    }
     thead.replaceChildren(tr);
   }
 
@@ -227,6 +244,50 @@
         }
         tr.appendChild(td);
       });
+
+      if (hasRowActions()) {
+        const perms = (state.activeTable && state.activeTable.permissions) || {};
+        const tdAksi = document.createElement('td');
+        tdAksi.className = 'text-right';
+        tdAksi.setAttribute('data-label', 'Aksi');
+        const group = el('div', 'action-group');
+        group.style.justifyContent = 'flex-end';
+
+        if (perms.update) {
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn-icon btn-icon-info';
+          btnEdit.title = 'Ubah Baris';
+          btnEdit.setAttribute('aria-label', 'Ubah Baris');
+          const iconEdit = el('i', 'fa-solid fa-pen');
+          iconEdit.setAttribute('aria-hidden', 'true');
+          btnEdit.appendChild(iconEdit);
+          btnEdit.addEventListener('click', (e) => {
+            e.stopPropagation();
+            bukaModalEdit(pkVal);
+          });
+          group.appendChild(btnEdit);
+        }
+
+        if (perms.delete) {
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-icon btn-icon-danger';
+          btnDel.title = 'Hapus Baris';
+          btnDel.setAttribute('aria-label', 'Hapus Baris');
+          const iconDel = el('i', 'fa-regular fa-trash-can');
+          iconDel.setAttribute('aria-hidden', 'true');
+          btnDel.appendChild(iconDel);
+          btnDel.addEventListener('click', (e) => {
+            e.stopPropagation();
+            bukaModalHapus(row, pkVal);
+          });
+          group.appendChild(btnDel);
+        }
+
+        tdAksi.appendChild(group);
+        tr.appendChild(tdAksi);
+      }
 
       tbody.appendChild(tr);
     });
@@ -433,6 +494,218 @@
     }
   }
 
+  /* ==================== MODAL TAMBAH / UBAH (DINAMIS DARI REGISTRI) ==================== */
+  function buatFieldForm(col, currentVal) {
+    const labelEl = el('label', 'sa-info-label', col.label + (col.required ? ' *' : ''));
+    const inputId = 'expField_' + col.key;
+    labelEl.setAttribute('for', inputId);
+
+    const colonEl = el('span', 'sa-info-colon', ':');
+    const valWrap = el('div', 'sa-info-value');
+
+    let input;
+    if (Array.isArray(col.enum) && col.enum.length) {
+      input = document.createElement('select');
+      input.className = 'glass-input';
+      col.enum.forEach((optVal) => {
+        const opt = el('option', null, optVal);
+        opt.value = optVal;
+        input.appendChild(opt);
+      });
+      input.value = currentVal !== null && currentVal !== undefined && currentVal !== '' ? String(currentVal) : col.enum[0];
+    } else if (col.multiline) {
+      input = document.createElement('textarea');
+      input.className = 'glass-input';
+      input.rows = 3;
+      if (col.max_length) input.maxLength = col.max_length;
+      input.value = currentVal !== null && currentVal !== undefined ? String(currentVal) : '';
+    } else {
+      input = document.createElement('input');
+      input.className = 'glass-input';
+      input.type = col.type === 'int' ? 'number' : 'text';
+      if (col.type === 'int') {
+        input.step = '1';
+        if (col.min !== undefined) input.min = String(col.min);
+        if (col.max !== undefined) input.max = String(col.max);
+      } else if (col.max_length) {
+        input.maxLength = col.max_length;
+      }
+      input.value = currentVal !== null && currentVal !== undefined ? String(currentVal) : '';
+    }
+
+    input.id = inputId;
+    input.setAttribute('data-col-key', col.key);
+    if (col.required) input.required = true;
+    valWrap.appendChild(input);
+
+    return [labelEl, colonEl, valWrap];
+  }
+
+  function renderFormExplorer(rowData, pkVal) {
+    const isEdit = pkVal !== null && pkVal !== undefined && pkVal !== '';
+    const editableCols = state.columns.filter((c) => c.editable);
+
+    document.getElementById('explorerEditId').value = isEdit ? String(pkVal) : '';
+    document.getElementById('formExplorerError').classList.add('hidden');
+    document.getElementById('formExplorerTitle').textContent = (isEdit ? 'Ubah ' : 'Tambah ') + state.activeTable.label;
+    document.getElementById('formExplorerSubtitle').textContent = isEdit
+      ? (state.activeTable.primary_key + ' = ' + pkVal)
+      : ('Tabel: ' + state.activeTable.key);
+
+    const container = document.getElementById('formExplorerFields');
+    container.replaceChildren();
+    editableCols.forEach((col) => {
+      const nodes = buatFieldForm(col, isEdit && rowData ? rowData[col.key] : null);
+      nodes.forEach((n) => container.appendChild(n));
+    });
+    bukaModal('modalFormExplorer');
+  }
+
+  function bukaModalTambah() {
+    if (!state.activeTable || !state.activeTable.permissions || !state.activeTable.permissions.insert) return;
+    renderFormExplorer(null, null);
+  }
+
+  async function bukaModalEdit(pkVal) {
+    if (!state.activeTable || !state.activeTable.permissions || !state.activeTable.permissions.update) return;
+    try {
+      const res = await API.get('superadmin/data_detail.php', {
+        tabel: state.activeTable.key,
+        id: pkVal,
+      });
+      renderFormExplorer((res && res.row) || {}, pkVal);
+    } catch (err) {
+      if (tanganiErrorAuth(err)) return;
+      A.showToast((err && err.message) || 'Gagal memuat data untuk diubah.', 'error');
+    }
+  }
+
+  async function submitFormExplorer(e) {
+    e.preventDefault();
+    if (!state.activeTable) return;
+
+    const errBox = document.getElementById('formExplorerError');
+    errBox.classList.add('hidden');
+
+    const idVal = document.getElementById('explorerEditId').value;
+    const isEdit = idVal !== '';
+    const editableCols = state.columns.filter((c) => c.editable);
+    const dataPayload = {};
+
+    for (const col of editableCols) {
+      const input = document.getElementById('expField_' + col.key);
+      if (!input) continue;
+      const raw = input.value.trim();
+
+      if (col.required && raw === '') {
+        errBox.textContent = 'Kolom ' + col.label + ' wajib diisi.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (col.type === 'int' && raw !== '') {
+        if (!/^-?\d+$/.test(raw)) {
+          errBox.textContent = 'Kolom ' + col.label + ' harus berupa bilangan bulat.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const num = Number(raw);
+        if (col.min !== undefined && num < col.min) {
+          errBox.textContent = 'Kolom ' + col.label + ' minimal ' + col.min + '.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (col.max !== undefined && num > col.max) {
+          errBox.textContent = 'Kolom ' + col.label + ' maksimal ' + col.max + '.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        dataPayload[col.key] = num;
+      } else {
+        if (col.max_length && raw.length > col.max_length) {
+          errBox.textContent = 'Kolom ' + col.label + ' maksimal ' + col.max_length + ' karakter.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        dataPayload[col.key] = raw;
+      }
+    }
+
+    const body = { tabel: state.activeTable.key, data: dataPayload };
+    if (isEdit) body.id = idVal;
+
+    const btn = document.getElementById('btnSimpanExplorer');
+    if (btn) btn.disabled = true;
+    try {
+      if (isEdit) {
+        await API.put('superadmin/data_save.php', body);
+      } else {
+        await API.post('superadmin/data_save.php', body);
+      }
+      tutupModal('modalFormExplorer');
+      A.showToast(isEdit ? 'Baris data berhasil diperbarui.' : 'Baris data baru berhasil ditambahkan.', 'success');
+      await muatDataBaris();
+    } catch (err) {
+      if (tanganiErrorAuth(err)) return;
+      errBox.textContent = (err && err.message) || 'Gagal menyimpan data.';
+      errBox.classList.remove('hidden');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ==================== MODAL HAPUS (KONFIRMASI KETIK ID) ==================== */
+  function bukaModalHapus(row, pkVal) {
+    if (!state.activeTable || !state.activeTable.permissions || !state.activeTable.permissions.delete) return;
+    state.deletingId = pkVal;
+
+    document.getElementById('hapusExplorerError').classList.add('hidden');
+    document.getElementById('inputKonfirmasiId').value = '';
+    document.getElementById('labelKonfirmasiId').textContent =
+      'Ketik "' + pkVal + '" untuk konfirmasi penghapusan *';
+
+    const labelNama = row.nama_ruangan || row.nama_kategori || ('#' + pkVal);
+    buatGridInfo(document.getElementById('hapusExplorerInfo'), [
+      ['Tabel', state.activeTable.label],
+      [state.activeTable.primary_key, String(pkVal)],
+      ['Data', String(labelNama)],
+    ]);
+    bukaModal('modalHapusExplorer');
+  }
+
+  async function submitHapusExplorer(e) {
+    e.preventDefault();
+    if (!state.activeTable || state.deletingId === null) return;
+
+    const errBox = document.getElementById('hapusExplorerError');
+    errBox.classList.add('hidden');
+
+    const konfirm = document.getElementById('inputKonfirmasiId').value.trim();
+    if (konfirm !== String(state.deletingId)) {
+      errBox.textContent = 'Ketik ID "' + state.deletingId + '" dengan tepat untuk konfirmasi.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    const btn = document.getElementById('btnKonfirmHapusExplorer');
+    if (btn) btn.disabled = true;
+    try {
+      await API.post('superadmin/data_delete.php', {
+        tabel: state.activeTable.key,
+        id: state.deletingId,
+        konfirmasi_id: konfirm,
+      });
+      tutupModal('modalHapusExplorer');
+      A.showToast('Baris data berhasil dihapus.', 'info');
+      await muatDataBaris();
+    } catch (err) {
+      if (tanganiErrorAuth(err)) return;
+      errBox.textContent = (err && err.message) || 'Gagal menghapus baris data.';
+      errBox.classList.remove('hidden');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function initEvents() {
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => tutupModal(btn.getAttribute('data-close-modal')));
@@ -494,6 +767,9 @@
       else muatDataBaris();
     });
     document.getElementById('btnExportCsv').addEventListener('click', eksporCsv);
+    document.getElementById('btnTambahRow').addEventListener('click', bukaModalTambah);
+    document.getElementById('formExplorer').addEventListener('submit', submitFormExplorer);
+    document.getElementById('formHapusExplorer').addEventListener('submit', submitHapusExplorer);
   }
 
   document.addEventListener('DOMContentLoaded', () => {

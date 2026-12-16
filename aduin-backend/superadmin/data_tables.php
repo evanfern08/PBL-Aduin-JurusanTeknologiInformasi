@@ -35,6 +35,7 @@ try {
             'pk_type'      => $def['pk_type'],
             'default_sort' => $def['default_sort'],
             'default_dir'  => $def['default_dir'],
+            'permissions'  => $def['permissions'],
             'jumlah_baris' => (int)($counts[$key] ?? 0),
             'columns'      => data_explorer_columns_meta($def),
         ];

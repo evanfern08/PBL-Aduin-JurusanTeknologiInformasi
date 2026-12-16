@@ -1,11 +1,11 @@
 <?php
 /**
- * Registri & helper bersama untuk Data Explorer (Fase 5A: hanya baca).
- * Satu-satunya sumber kebenaran untuk tabel dan kolom yang boleh diakses Super Admin.
+ * Registri & helper bersama untuk Data Explorer (Fase 5A + 5B).
+ * Satu-satunya sumber kebenaran untuk tabel, kolom, izin tulis, dan validasi.
  *
  * CATATAN KEAMANAN:
  * - Tabel `email_otp` (berisi `kode_hash`) TIDAK terdaftar sama sekali.
- * - Kolom `users.password` TIDAK terdaftar di `users.columns` sehingga tidak pernah dikirim ke klien/CSV.
+ * - Kolom `users.password` TIDAK terdaftar di `users.columns` sehingga tidak pernah dikirim/diubah.
  */
 
 if (!defined('ADUIN_DATA_EXPLORER')) {
@@ -24,6 +24,7 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_user',
             'default_dir'  => 'desc',
+            'permissions'  => ['insert' => false, 'update' => false, 'delete' => false],
             'columns'      => [
                 'id_user'             => ['label' => 'ID User', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'nama'                => ['label' => 'Nama', 'type' => 'text', 'searchable' => true, 'sortable' => true],
@@ -41,9 +42,10 @@ function data_explorer_registry(): array {
             'pk_type'      => 'text',
             'default_sort' => 'nim',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => false, 'update' => true, 'delete' => false],
             'columns'      => [
                 'nim'     => ['label' => 'NIM', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'prodi'   => ['label' => 'Program Studi', 'type' => 'text', 'searchable' => true, 'sortable' => true],
+                'prodi'   => ['label' => 'Program Studi', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => true, 'max_length' => 100],
                 'id_user' => ['label' => 'ID User', 'type' => 'int', 'searchable' => false, 'sortable' => true],
             ],
         ],
@@ -54,9 +56,10 @@ function data_explorer_registry(): array {
             'pk_type'      => 'text',
             'default_sort' => 'nip',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => false, 'update' => true, 'delete' => false],
             'columns'      => [
                 'nip'             => ['label' => 'NIP', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'bidang_keahlian' => ['label' => 'Bidang Keahlian', 'type' => 'text', 'searchable' => true, 'sortable' => true],
+                'bidang_keahlian' => ['label' => 'Bidang Keahlian', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => false, 'nullable' => true, 'max_length' => 100],
                 'id_user'         => ['label' => 'ID User', 'type' => 'int', 'searchable' => false, 'sortable' => true],
             ],
         ],
@@ -67,10 +70,11 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_sekjur',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => false, 'update' => true, 'delete' => false],
             'columns'      => [
                 'id_sekjur' => ['label' => 'ID Sekjur', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'nip'       => ['label' => 'NIP', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'jabatan'   => ['label' => 'Jabatan', 'type' => 'text', 'searchable' => true, 'sortable' => true],
+                'jabatan'   => ['label' => 'Jabatan', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => false, 'nullable' => true, 'max_length' => 100],
                 'id_user'   => ['label' => 'ID User', 'type' => 'int', 'searchable' => false, 'sortable' => true],
             ],
         ],
@@ -81,11 +85,12 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_teknisi',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => false, 'update' => true, 'delete' => false],
             'columns'      => [
                 'id_teknisi'   => ['label' => 'ID Teknisi', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'nip'          => ['label' => 'NIP', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'spesialisasi' => ['label' => 'Spesialisasi', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'status'       => ['label' => 'Status', 'type' => 'text', 'searchable' => true, 'sortable' => true],
+                'spesialisasi' => ['label' => 'Spesialisasi', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => false, 'nullable' => true, 'max_length' => 100],
+                'status'       => ['label' => 'Status', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => true, 'enum' => ['Aktif', 'Cuti', 'Nonaktif']],
                 'id_user'      => ['label' => 'ID User', 'type' => 'int', 'searchable' => false, 'sortable' => true],
             ],
         ],
@@ -96,10 +101,11 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_ruangan',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => true, 'update' => true, 'delete' => true],
             'columns'      => [
                 'id_ruangan'   => ['label' => 'ID Ruangan', 'type' => 'int', 'searchable' => false, 'sortable' => true],
-                'nama_ruangan' => ['label' => 'Nama Ruangan', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'lantai'       => ['label' => 'Lantai', 'type' => 'int', 'searchable' => false, 'sortable' => true],
+                'nama_ruangan' => ['label' => 'Nama Ruangan', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => true, 'max_length' => 150, 'unique_ci' => true],
+                'lantai'       => ['label' => 'Lantai', 'type' => 'int', 'searchable' => false, 'sortable' => true, 'editable' => true, 'required' => true, 'min' => 0, 'max' => 99],
             ],
         ],
         'kategori_fasilitas' => [
@@ -109,10 +115,11 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_fasilitas',
             'default_dir'  => 'asc',
+            'permissions'  => ['insert' => true, 'update' => true, 'delete' => true],
             'columns'      => [
                 'id_fasilitas'  => ['label' => 'ID Fasilitas', 'type' => 'int', 'searchable' => false, 'sortable' => true],
-                'nama_kategori' => ['label' => 'Nama Kategori', 'type' => 'text', 'searchable' => true, 'sortable' => true],
-                'deskripsi'     => ['label' => 'Deskripsi', 'type' => 'text', 'searchable' => true, 'sortable' => true],
+                'nama_kategori' => ['label' => 'Nama Kategori', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => true, 'max_length' => 100, 'unique_ci' => true],
+                'deskripsi'     => ['label' => 'Deskripsi', 'type' => 'text', 'searchable' => true, 'sortable' => true, 'editable' => true, 'required' => false, 'nullable' => true, 'max_length' => 500, 'multiline' => true],
             ],
         ],
         'pengaduan' => [
@@ -122,6 +129,7 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_pengaduan',
             'default_dir'  => 'desc',
+            'permissions'  => ['insert' => false, 'update' => false, 'delete' => false],
             'columns'      => [
                 'id_pengaduan'     => ['label' => 'ID Pengaduan', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'id_pelapor'       => ['label' => 'ID Pelapor', 'type' => 'int', 'searchable' => false, 'sortable' => true],
@@ -143,6 +151,7 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_penanganan',
             'default_dir'  => 'desc',
+            'permissions'  => ['insert' => false, 'update' => false, 'delete' => false],
             'columns'      => [
                 'id_penanganan'   => ['label' => 'ID Penanganan', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'id_pengaduan'    => ['label' => 'ID Pengaduan', 'type' => 'int', 'searchable' => false, 'sortable' => true],
@@ -163,6 +172,7 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_riwayat',
             'default_dir'  => 'desc',
+            'permissions'  => ['insert' => false, 'update' => false, 'delete' => false],
             'columns'      => [
                 'id_riwayat'   => ['label' => 'ID Riwayat', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'id_pengaduan' => ['label' => 'ID Pengaduan', 'type' => 'int', 'searchable' => false, 'sortable' => true],
@@ -179,6 +189,7 @@ function data_explorer_registry(): array {
             'pk_type'      => 'int',
             'default_sort' => 'id_log',
             'default_dir'  => 'desc',
+            'permissions'  => ['insert' => false, 'update' => false, 'delete' => false],
             'columns'      => [
                 'id_log'    => ['label' => 'ID Log', 'type' => 'int', 'searchable' => false, 'sortable' => true],
                 'id_admin'  => ['label' => 'ID Admin', 'type' => 'int', 'searchable' => false, 'sortable' => true],
@@ -209,13 +220,21 @@ function data_explorer_ambil_tabel(string $key): array {
 function data_explorer_columns_meta(array $def): array {
     $out = [];
     foreach ($def['columns'] as $colKey => $colInfo) {
-        $out[] = [
+        $meta = [
             'key'        => $colKey,
             'label'      => $colInfo['label'],
             'type'       => $colInfo['type'],
             'searchable' => !empty($colInfo['searchable']),
             'sortable'   => !empty($colInfo['sortable']),
+            'editable'   => !empty($colInfo['editable']),
+            'required'   => !empty($colInfo['required']),
         ];
+        if (isset($colInfo['max_length'])) $meta['max_length'] = (int)$colInfo['max_length'];
+        if (isset($colInfo['min']))        $meta['min']        = (int)$colInfo['min'];
+        if (isset($colInfo['max']))        $meta['max']        = (int)$colInfo['max'];
+        if (isset($colInfo['enum']))       $meta['enum']       = $colInfo['enum'];
+        if (!empty($colInfo['multiline'])) $meta['multiline']  = true;
+        $out[] = $meta;
     }
     return $out;
 }

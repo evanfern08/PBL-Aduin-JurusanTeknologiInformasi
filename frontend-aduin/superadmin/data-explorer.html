@@ -115,6 +115,10 @@
               <p class="card-subtitle" id="explorerSubtitle">Pilih tabel untuk melihat isi data, mencari, mengurutkan, atau ekspor CSV.</p>
             </div>
             <div class="sa-shortcut-grid">
+              <button type="button" id="btnTambahRow" class="btn btn-primary hidden">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Tambah</span>
+              </button>
               <button type="button" id="btnRefreshExplorer" class="btn btn-ghost" disabled>
                 <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                 <span>Muat Ulang</span>
@@ -206,6 +210,59 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-close-modal="modalDetailRow">Tutup</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / UBAH BARIS (DINAMIS DARI REGISTRI) -->
+  <div id="modalFormExplorer" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="formExplorerTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="formExplorerTitle">Tambah Data</h3>
+          <span class="modal-subtitle" id="formExplorerSubtitle">-</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalFormExplorer" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formExplorer" class="modal-body" novalidate>
+        <input type="hidden" id="explorerEditId">
+        <div id="formExplorerError" class="sa-danger-box hidden"></div>
+        <div id="formExplorerFields" class="sa-form-info-grid"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalFormExplorer">Batal</button>
+          <button type="submit" id="btnSimpanExplorer" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            <span>Simpan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS (KETIK ID) -->
+  <div id="modalHapusExplorer" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hapusExplorerTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="hapusExplorerTitle">Hapus Baris Data</h3>
+          <span class="modal-subtitle" id="hapusExplorerSubtitle">Konfirmasi penghapusan permanen</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalHapusExplorer" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formHapusExplorer" class="modal-body" novalidate>
+        <div id="hapusExplorerError" class="sa-danger-box hidden"></div>
+        <div id="hapusExplorerInfo" class="sa-info-grid"></div>
+        <div class="form-group">
+          <label class="form-label" for="inputKonfirmasiId" id="labelKonfirmasiId">Ketik ID baris untuk konfirmasi *</label>
+          <input type="text" id="inputKonfirmasiId" class="glass-input" placeholder="Ketik ID yang sama persis" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalHapusExplorer">Batal</button>
+          <button type="submit" id="btnKonfirmHapusExplorer" class="btn btn-danger">
+            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+            <span>Hapus Permanen</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

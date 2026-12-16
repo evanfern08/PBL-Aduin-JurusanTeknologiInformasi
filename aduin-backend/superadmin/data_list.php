@@ -67,6 +67,7 @@ try {
             'deskripsi'   => $def['deskripsi'],
             'primary_key' => $def['primary_key'],
             'pk_type'     => $def['pk_type'],
+            'permissions' => $def['permissions'],
         ],
         'columns' => data_explorer_columns_meta($def),
         'rows'    => $rows,
