@@ -86,13 +86,12 @@
 
             <div class="content-body">
                 <!-- Header Action -->
-                <div class="glass-card"
-                    style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px 24px;">
+                <div class="glass-card sarpras-toolbar-card">
                     <div>
                         <h2 class="card-title" style="margin: 0;">Daftar Teknisi Sarpras</h2>
                         <p class="card-subtitle">Kelola data teknisi, spesialisasi, dan status ketersediaan.</p>
                     </div>
-                    <div class="page-actions">
+                    <div class="page-actions sarpras-toolbar-actions">
                         <label class="search-control">
                             <span class="sr-only">Cari teknisi</span>
                             <input type="search" id="teknisiSearchInput" class="glass-input"
@@ -136,17 +135,17 @@
     </div>
 
     <!-- MODAL TAMBAH / EDIT TEKNISI -->
-    <div id="modalTeknisi" class="modal-overlay hidden">
-        <div class="modal-box">
-            <div class="modal-header">
+    <div id="modalTeknisi" class="modal-overlay modal-teknisi-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTeknisiTitle">
+        <div class="modal-box modal-teknisi">
+            <div class="modal-header modal-teknisi-header">
                 <div>
                     <h3 class="modal-title" id="modalTeknisiTitle">Tambah Teknisi Baru</h3>
                     <span class="modal-subtitle">Lengkapi data di bawah</span>
                 </div>
-                <button type="button" class="modal-close" onclick="tutupModalTeknisi()">✕</button>
+                <button type="button" class="modal-close" aria-label="Tutup modal" onclick="tutupModalTeknisi()">✕</button>
             </div>
 
-            <form id="formTeknisi" onsubmit="simpanTeknisi(event)" class="modal-body">
+            <form id="formTeknisi" onsubmit="simpanTeknisi(event)" class="modal-body modal-teknisi-body">
                 <input type="hidden" id="teknisiId" />
 
                 <div class="form-group">
@@ -164,37 +163,40 @@
                     <input type="password" id="passwordTeknisi" class="glass-input" placeholder="Minimal 8 karakter"
                         autocomplete="new-password" minlength="8">
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="nipTeknisi">ID / NIP *</label>
-                    <input type="text" id="nipTeknisi" class="glass-input" placeholder="Contoh: E0010" required>
-                </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="spesialisasiTeknisi">Spesialisasi *</label>
-                    <select id="spesialisasiTeknisi" class="glass-input" required>
-                        <option value="">-- Pilih Spesialisasi --</option>
-                        <option value="AC / Pendingin">AC / Pendingin</option>
-                        <option value="Kelistrikan">Kelistrikan</option>
-                        <option value="Jaringan / IT">Jaringan / IT</option>
-                        <option value="Furnitur">Furnitur</option>
-                        <option value="Umum">Umum</option>
-                    </select>
-                </div>
+                <div class="modal-teknisi-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="nipTeknisi">ID / NIP *</label>
+                        <input type="text" id="nipTeknisi" class="glass-input" placeholder="Contoh: E0010" required>
+                    </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="statusTeknisi">Status *</label>
-                    <select id="statusTeknisi" class="glass-input" required>
-                        <option value="Aktif">Aktif</option>
-                        <option value="Cuti">Cuti</option>
-                        <option value="Nonaktif">Nonaktif</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label class="form-label" for="spesialisasiTeknisi">Spesialisasi *</label>
+                        <select id="spesialisasiTeknisi" class="glass-input" required>
+                            <option value="">-- Pilih Spesialisasi --</option>
+                            <option value="AC / Pendingin">AC / Pendingin</option>
+                            <option value="Kelistrikan">Kelistrikan</option>
+                            <option value="Jaringan / IT">Jaringan / IT</option>
+                            <option value="Furnitur">Furnitur</option>
+                            <option value="Umum">Umum</option>
+                        </select>
+                    </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-ghost" onclick="tutupModalTeknisi()">Batal</button>
-                    <button type="submit" class="btn btn-success">Simpan Data</button>
+                    <div class="form-group">
+                        <label class="form-label" for="statusTeknisi">Status *</label>
+                        <select id="statusTeknisi" class="glass-input" required>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Cuti">Cuti</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
                 </div>
             </form>
+
+            <div class="modal-footer modal-teknisi-footer">
+                <button type="button" class="btn btn-ghost" onclick="tutupModalTeknisi()">Batal</button>
+                <button type="submit" form="formTeknisi" id="btnSimpanTeknisi" class="btn btn-success">Simpan Data</button>
+            </div>
         </div>
     </div>
     <script src="../assets/js/config.js"></script>

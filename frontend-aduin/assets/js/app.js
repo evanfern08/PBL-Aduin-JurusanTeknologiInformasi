@@ -416,7 +416,210 @@
   }
 
   /* ==========================================================================
-     6. AUTO INIT
+     6. LIGHTBOX GALERI FOTO BERSAMA
+     ========================================================================== */
+  const lightboxState = {
+    fotos: [],
+    index: 0,
+    el: null,
+    prevOverflow: '',
+    triggerEl: null,
+    touchStartX: null
+  };
+  window._lightboxGalleries = window._lightboxGalleries || {};
+
+  function normalizeLightboxItems(daftarFoto) {
+    if (!Array.isArray(daftarFoto)) return [];
+    return daftarFoto
+      .map((item) => {
+        if (typeof item === 'string') {
+          const url = item.trim();
+          return url ? { url: A.fileUrl(url), caption: 'Foto' } : null;
+        }
+        if (item && typeof item === 'object' && item.url) {
+          return {
+            url: A.fileUrl(String(item.url).trim()),
+            caption: item.caption ? String(item.caption) : 'Foto'
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+  }
+
+  function ensureLightboxEl() {
+    let box = document.getElementById('foto-lightbox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'foto-lightbox';
+      box.className = 'gallery-lightbox hidden';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', 'Galeri foto');
+      document.body.appendChild(box);
+    }
+    return box;
+  }
+
+  function renderLightbox() {
+    const box = lightboxState.el;
+    if (!box) return;
+    const fotos = lightboxState.fotos;
+    const total = fotos.length;
+    if (!total) return;
+    const i = lightboxState.index;
+    const current = fotos[i];
+    const esc = A.escapeHtml;
+
+    let dots = '';
+    if (total > 1) {
+      for (let d = 0; d < total; d++) {
+        dots += '<button type="button" class="gallery-lightbox-dot' + (d === i ? ' active' : '') +
+          '" data-dot-index="' + d + '" aria-label="Foto ' + (d + 1) + '"></button>';
+      }
+    }
+
+    box.innerHTML =
+      '<button type="button" class="gallery-lightbox-close" id="lightbox-close" aria-label="Tutup galeri">&times;</button>' +
+      '<div class="gallery-lightbox-stage" id="lightbox-stage">' +
+        (total > 1 ? '<button type="button" class="gallery-nav-btn gallery-nav-prev" id="lightbox-prev" aria-label="Foto sebelumnya">&#10094;</button>' : '') +
+        '<div class="gallery-lightbox-status" id="lightbox-status">Memuat foto...</div>' +
+        '<img class="gallery-lightbox-img hidden" id="lightbox-img" src="' + esc(current.url) + '" alt="' + esc(current.caption) + '">' +
+        (total > 1 ? '<button type="button" class="gallery-nav-btn gallery-nav-next" id="lightbox-next" aria-label="Foto berikutnya">&#10095;</button>' : '') +
+      '</div>' +
+      '<p class="gallery-lightbox-caption" id="lightbox-caption"></p>' +
+      (total > 1 ? '<div class="gallery-lightbox-dots">' + dots + '</div>' : '');
+
+    const captionEl = box.querySelector('#lightbox-caption');
+    if (captionEl) {
+      captionEl.textContent = current.caption + ' (' + (i + 1) + '/' + total + ')';
+    }
+
+    const imgEl = box.querySelector('#lightbox-img');
+    const statusEl = box.querySelector('#lightbox-status');
+    if (imgEl && statusEl) {
+      imgEl.onload = () => {
+        statusEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+      };
+      imgEl.onerror = () => {
+        statusEl.textContent = 'Foto tidak dapat dimuat';
+        statusEl.classList.remove('hidden');
+        imgEl.classList.add('hidden');
+      };
+    }
+
+    const closeBtn = box.querySelector('#lightbox-close');
+    if (closeBtn) {
+      closeBtn.onclick = tutupLightbox;
+      closeBtn.focus();
+    }
+    const prevBtn = box.querySelector('#lightbox-prev');
+    const nextBtn = box.querySelector('#lightbox-next');
+    if (prevBtn) prevBtn.onclick = () => lightboxNav(-1);
+    if (nextBtn) nextBtn.onclick = () => lightboxNav(1);
+
+    box.querySelectorAll('.gallery-lightbox-dot').forEach((dot) => {
+      dot.onclick = () => {
+        lightboxState.index = parseInt(dot.dataset.dotIndex, 10) || 0;
+        renderLightbox();
+      };
+    });
+
+    const stage = box.querySelector('#lightbox-stage');
+    if (stage) {
+      stage.ontouchstart = (e) => {
+        if (e.touches && e.touches.length === 1) {
+          lightboxState.touchStartX = e.touches[0].clientX;
+        }
+      };
+      stage.ontouchend = (e) => {
+        if (lightboxState.touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - lightboxState.touchStartX;
+        lightboxState.touchStartX = null;
+        if (Math.abs(dx) > 40 && total > 1) {
+          lightboxNav(dx < 0 ? 1 : -1);
+        }
+      };
+    }
+
+    box.onclick = (e) => {
+      if (e.target === box) tutupLightbox();
+    };
+  }
+
+  function lightboxNav(delta) {
+    const total = lightboxState.fotos.length;
+    if (total <= 1) return;
+    lightboxState.index = (lightboxState.index + delta + total) % total;
+    renderLightbox();
+  }
+
+  function lightboxKeyHandler(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      tutupLightbox();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      lightboxNav(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      lightboxNav(1);
+    }
+  }
+
+  function tutupLightbox() {
+    const box = document.getElementById('foto-lightbox');
+    if (box) box.classList.add('hidden');
+    document.body.style.overflow = lightboxState.prevOverflow || '';
+    document.removeEventListener('keydown', lightboxKeyHandler, true);
+    if (lightboxState.triggerEl && typeof lightboxState.triggerEl.focus === 'function') {
+      lightboxState.triggerEl.focus();
+    }
+    lightboxState.triggerEl = null;
+  }
+
+  function bukaLightbox(daftarFoto, indexAwal) {
+    const fotos = normalizeLightboxItems(daftarFoto);
+    if (!fotos.length) return;
+    const box = ensureLightboxEl();
+    lightboxState.fotos = fotos;
+    lightboxState.index = Math.max(0, Math.min(parseInt(indexAwal, 10) || 0, fotos.length - 1));
+    lightboxState.el = box;
+    lightboxState.triggerEl = document.activeElement;
+    lightboxState.prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    box.classList.remove('hidden');
+    renderLightbox();
+    document.removeEventListener('keydown', lightboxKeyHandler, true);
+    document.addEventListener('keydown', lightboxKeyHandler, true);
+  }
+
+  A.registerLightboxGroup = function (groupId, daftarFoto) {
+    if (!groupId) return;
+    window._lightboxGalleries[groupId] = normalizeLightboxItems(daftarFoto);
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-lightbox-group]');
+    if (!trigger) return;
+    const groupId = trigger.getAttribute('data-lightbox-group');
+    const items = window._lightboxGalleries[groupId];
+    if (!items || !items.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const idx = parseInt(trigger.getAttribute('data-index') || trigger.getAttribute('data-lightbox-index') || '0', 10) || 0;
+    bukaLightbox(items, idx);
+  });
+
+  A.bukaLightbox = bukaLightbox;
+  A.tutupLightbox = tutupLightbox;
+  window.bukaLightbox = bukaLightbox;
+  window.tutupLightbox = tutupLightbox;
+
+  /* ==========================================================================
+     7. AUTO INIT
      ========================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
     initResponsiveSidebar();

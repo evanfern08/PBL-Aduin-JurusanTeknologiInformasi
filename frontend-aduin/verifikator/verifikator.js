@@ -949,6 +949,16 @@
         tbody.querySelectorAll('[data-hapus]').forEach((b) => b.addEventListener('click', () => window.hapusTeknisi(Number(b.dataset.hapus))));
     }
 
+    let sedangSimpanTeknisi = false;
+    let prevBodyOverflowTeknisi = '';
+
+    function teknisiEscHandler(e) {
+        if (e.key === 'Escape' && !sedangSimpanTeknisi) {
+            e.preventDefault();
+            window.tutupModalTeknisi();
+        }
+    }
+
     window.bukaModalTeknisi = function (id) {
         const modal = $('modalTeknisi');
         if (!modal) return;
@@ -972,12 +982,30 @@
             pw.required = true;
             pw.placeholder = 'Minimal 8 karakter';
         }
+        prevBodyOverflowTeknisi = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
         modal.classList.remove('hidden');
+        modal.onclick = (e) => {
+            if (e.target === modal && !sedangSimpanTeknisi) window.tutupModalTeknisi();
+        };
+        document.removeEventListener('keydown', teknisiEscHandler);
+        document.addEventListener('keydown', teknisiEscHandler);
+        const bodyEl = modal.querySelector('.modal-teknisi-body');
+        if (bodyEl) bodyEl.scrollTop = 0;
+        const namaEl = $('namaTeknisi');
+        if (namaEl) namaEl.focus();
     };
-    window.tutupModalTeknisi = function () { const m = $('modalTeknisi'); if (m) m.classList.add('hidden'); };
+    window.tutupModalTeknisi = function () {
+        if (sedangSimpanTeknisi) return;
+        const m = $('modalTeknisi');
+        if (m) m.classList.add('hidden');
+        document.body.style.overflow = prevBodyOverflowTeknisi || '';
+        document.removeEventListener('keydown', teknisiEscHandler);
+    };
 
     window.simpanTeknisi = async function (event) {
         event.preventDefault();
+        if (sedangSimpanTeknisi) return;
         const id = $('teknisiId').value;
         const data = {
             id_verifikator: sesi.id_user,
@@ -988,13 +1016,34 @@
             spesialisasi: $('spesialisasiTeknisi').value,
             status: $('statusTeknisi').value,
         };
-        if (!data.nama || !data.email || !data.nip || !data.spesialisasi || !data.status) { A.showToast('Semua kolom wajib diisi!', 'error'); return; }
+        const fieldChecks = [
+            { ok: !!data.nama, el: $('namaTeknisi') },
+            { ok: !!data.email, el: $('emailTeknisi') },
+            { ok: !!id || (data.password && data.password.length >= 8), el: $('passwordTeknisi') },
+            { ok: !!data.nip, el: $('nipTeknisi') },
+            { ok: !!data.spesialisasi, el: $('spesialisasiTeknisi') },
+            { ok: !!data.status, el: $('statusTeknisi') },
+        ];
+        const invalid = fieldChecks.find((f) => !f.ok);
+        if (invalid) {
+            A.showToast('Semua kolom wajib diisi!', 'error');
+            if (invalid.el) {
+                invalid.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                invalid.el.focus();
+            }
+            return;
+        }
+        sedangSimpanTeknisi = true;
         try {
             if (id) { data.id_user = Number(id); await API.put('verifikator/kelola_teknisi.php', data); A.showToast('Data teknisi berhasil diperbarui.', 'success'); }
             else { await API.post('verifikator/kelola_teknisi.php', data); A.showToast('Teknisi baru berhasil ditambahkan.', 'success'); }
+            sedangSimpanTeknisi = false;
             window.tutupModalTeknisi();
             await muatTeknisi();
-        } catch (err) { A.showToast(err.message, 'error'); }
+        } catch (err) {
+            sedangSimpanTeknisi = false;
+            A.showToast(err.message, 'error');
+        }
     };
 
     window.hapusTeknisi = async function (id) {

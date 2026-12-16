@@ -79,8 +79,12 @@
       (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</span></div>' +
       '</div>' +
       '<p class="task-desc">' + esc(t.deskripsi) + '</p>' +
-      (t.foto_list.length ? '<div class="task-photos">' + t.foto_list.slice(0, 3).map((f) =>
-        '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;"></a>').join('') + '</div>' : '') +
+      (t.foto_list.length ? (() => {
+        const gid = 'teknisi-task-' + t.id_pengaduan;
+        A.registerLightboxGroup(gid, t.foto_list.map((f) => ({ url: f, caption: 'Foto Sebelum' })));
+        return '<div class="task-photos">' + t.foto_list.slice(0, 3).map((f, idx) =>
+          '<img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" data-lightbox-group="' + esc(gid) + '" data-index="' + idx + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;">').join('') + '</div>';
+      })() : '') +
       revisi + tombol + '</div>';
 
     const btn = card.querySelector('[data-aksi]');
@@ -384,11 +388,11 @@
         box.innerHTML = '<span style="font-size:12px;color:#94a3b8;font-style:italic;">Tidak ada foto dari pelapor</span>';
         return;
       }
-      box.innerHTML = arr.map((p) => `
-      <a href="${esc(A.fileUrl(p))}" target="_blank" rel="noopener">
-        <img src="${esc(A.fileUrl(p))}" alt="Foto sebelum"
-             style="width:74px;height:74px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;cursor:zoom-in;">
-      </a>`).join('');
+      const gid = 'teknisi-sebelum-' + Date.now();
+      A.registerLightboxGroup(gid, arr.map((p) => ({ url: p, caption: 'Foto Sebelum' })));
+      box.innerHTML = arr.map((p, idx) => `
+        <img src="${esc(A.fileUrl(p))}" alt="Foto sebelum" data-lightbox-group="${esc(gid)}" data-index="${idx}"
+             style="width:74px;height:74px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;cursor:zoom-in;">`).join('');
     }
 
     /* ------------------------------------------------------------

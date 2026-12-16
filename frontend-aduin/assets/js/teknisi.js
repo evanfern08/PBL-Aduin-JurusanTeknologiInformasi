@@ -76,8 +76,12 @@
       '<p class="text-muted" style="margin-bottom:10px;"><i class="fa-regular fa-clock"></i> ' +
       (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</p>' +
       '<p style="font-size:13px;color:#475569;margin-bottom:10px;">' + esc(t.deskripsi) + '</p>' +
-      (t.foto_list.length ? '<div style="display:flex;gap:6px;margin-bottom:10px;">' + t.foto_list.slice(0, 3).map((f) =>
-        '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;"></a>').join('') + '</div>' : '') +
+      (t.foto_list.length ? (() => {
+        const gid = 'teknisi-card-' + t.id_pengaduan;
+        A.registerLightboxGroup(gid, t.foto_list.map((f) => ({ url: f, caption: 'Foto Sebelum' })));
+        return '<div style="display:flex;gap:6px;margin-bottom:10px;">' + t.foto_list.slice(0, 3).map((f, idx) =>
+          '<img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" data-lightbox-group="' + esc(gid) + '" data-index="' + idx + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;">').join('') + '</div>';
+      })() : '') +
       revisi + tombol + '</div>';
 
     const btn = card.querySelector('[data-aksi]');
@@ -208,18 +212,23 @@
     let fotoBox = document.getElementById('detailFotoTeknisi');
     if (!fotoBox) { fotoBox = document.createElement('div'); fotoBox.id = 'detailFotoTeknisi'; fotoBox.style.marginTop = '12px'; body.appendChild(fotoBox); }
 
-    const fotoImg = (judul, path) =>
+    const gidDetail = 'teknisi-detail-' + t.id_pengaduan;
+    const galeriDetail = [];
+    const srcSebelum = fotoSebelumPelapor(t);
+    if (srcSebelum) galeriDetail.push({ url: srcSebelum, caption: 'Foto Sebelum (Pelapor)' });
+    if (t.foto_hasil) galeriDetail.push({ url: t.foto_hasil, caption: 'Foto Sesudah (Hasil)' });
+    A.registerLightboxGroup(gidDetail, galeriDetail);
+
+    const fotoImg = (judul, path, idx) =>
       '<div style="flex:1;min-width:180px;"><strong style="font-size:12px;color:#334155;">' + judul + '</strong><br>' +
-      '<a href="' + esc(A.fileUrl(path)) + '" target="_blank" rel="noopener">' +
-      '<img src="' + esc(A.fileUrl(path)) + '" alt="' + esc(judul) + '" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;object-fit:cover;"></a></div>';
+      '<img src="' + esc(A.fileUrl(path)) + '" alt="' + esc(judul) + '" data-lightbox-group="' + esc(gidDetail) + '" data-index="' + idx + '" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;object-fit:cover;"></div>';
 
     const fotoPlaceholder = (judul, teks) =>
       '<div style="flex:1;min-width:180px;"><strong style="font-size:12px;color:#334155;">' + judul + '</strong><br>' +
       '<div style="margin-top:6px;padding:14px;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b;background:#f8fafc;text-align:center;font-size:12px;">' + esc(teks) + '</div></div>';
 
-    const srcSebelum = fotoSebelumPelapor(t);
-    const htmlSebelum = srcSebelum ? fotoImg('Foto Sebelum (Pelapor)', srcSebelum) : fotoPlaceholder('Foto Sebelum (Pelapor)', 'Tidak ada foto dari pelapor');
-    const htmlSesudah = t.foto_hasil ? fotoImg('Foto Sesudah (Hasil)', t.foto_hasil) : fotoPlaceholder('Foto Sesudah (Hasil)', 'Belum ada foto hasil pengerjaan');
+    const htmlSebelum = srcSebelum ? fotoImg('Foto Sebelum (Pelapor)', srcSebelum, 0) : fotoPlaceholder('Foto Sebelum (Pelapor)', 'Tidak ada foto dari pelapor');
+    const htmlSesudah = t.foto_hasil ? fotoImg('Foto Sesudah (Hasil)', t.foto_hasil, srcSebelum ? 1 : 0) : fotoPlaceholder('Foto Sesudah (Hasil)', 'Belum ada foto hasil pengerjaan');
 
     fotoBox.innerHTML = '<div style="display:flex;gap:12px;flex-wrap:wrap;">' + htmlSebelum + htmlSesudah + '</div>';
 
@@ -382,8 +391,9 @@
     const wrapSebelum = document.getElementById('wrapFotoSebelum');
     const srcSebelum = fotoSebelumPelapor(t);
     if (srcSebelum) {
-      wrapSebelum.innerHTML = '<a href="' + esc(A.fileUrl(srcSebelum)) + '" target="_blank" rel="noopener" style="display:block;width:100%;">' +
-        '<img src="' + esc(A.fileUrl(srcSebelum)) + '" alt="Foto sebelum dari pelapor" style="width:100%;max-height:140px;object-fit:cover;border-radius:6px;"></a>';
+      const gidUpdate = 'teknisi-update-' + t.id_pengaduan;
+      A.registerLightboxGroup(gidUpdate, [{ url: srcSebelum, caption: 'Foto Sebelum (Pelapor)' }]);
+      wrapSebelum.innerHTML = '<img src="' + esc(A.fileUrl(srcSebelum)) + '" alt="Foto sebelum dari pelapor" data-lightbox-group="' + esc(gidUpdate) + '" data-index="0" style="width:100%;max-height:140px;object-fit:cover;border-radius:6px;">';
     } else {
       wrapSebelum.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:12px;font-size:12px;font-weight:600;">Tidak ada foto dari pelapor</div>';
     }

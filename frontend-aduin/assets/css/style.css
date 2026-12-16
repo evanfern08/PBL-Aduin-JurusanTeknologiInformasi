@@ -178,7 +178,7 @@ button { font-family: inherit; cursor: pointer; }
 .gallery-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 9999;
   background: rgba(6, 14, 45, 0.92);
   backdrop-filter: blur(6px);
   display: flex;
@@ -192,20 +192,34 @@ button { font-family: inherit; cursor: pointer; }
 
 .gallery-lightbox-stage {
   position: relative;
-  max-width: min(900px, 92vw);
-  max-height: 78vh;
+  max-width: 90vw;
+  max-height: 85vh;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .gallery-lightbox-img {
-  max-width: 100%;
-  max-height: 78vh;
+  max-width: 90vw;
+  max-height: 85vh;
   object-fit: contain;
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   background: #000;
+}
+
+.gallery-lightbox-status {
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 24px 32px;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 12px;
+  text-align: center;
+}
+
+[data-lightbox-group] {
+  cursor: zoom-in;
 }
 
 .gallery-nav-btn {
@@ -4369,4 +4383,148 @@ select.glass-input { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .notif-item--new { animation: none !important; }
   .notif-item--removing { transition: none !important; }
+}
+
+/* ==========================================================================
+   MODAL TAMBAH / EDIT TEKNISI (KHUSUS .modal-teknisi)
+   ========================================================================== */
+.modal-teknisi-overlay {
+  padding: 12px;
+}
+
+.modal-teknisi {
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 24px);
+  max-width: 480px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  padding: 0;
+}
+
+.modal-teknisi-header {
+  flex-shrink: 0;
+  padding: 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-teknisi-header .modal-title {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.modal-teknisi-header .modal-subtitle {
+  font-size: 12px;
+}
+
+.modal-teknisi-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.modal-teknisi-body .form-group {
+  margin-bottom: 12px;
+}
+
+.modal-teknisi-body .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.modal-teknisi-body .form-label {
+  font-size: 13px;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.modal-teknisi-body .glass-input {
+  height: 40px;
+  min-height: 40px;
+  font-size: 16px;
+  padding: 8px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-teknisi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.modal-teknisi-grid .form-group {
+  margin-bottom: 0;
+}
+
+.modal-teknisi-footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  margin-top: 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.modal-teknisi-footer .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .modal-teknisi-header {
+    padding: 16px 20px;
+  }
+
+  .modal-teknisi-header .modal-title {
+    font-size: 18px;
+  }
+
+  .modal-teknisi-body {
+    padding: 20px;
+  }
+
+  .modal-teknisi-body .glass-input {
+    height: 42px;
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .modal-teknisi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal-teknisi-footer {
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    justify-content: flex-end;
+  }
+
+  .modal-teknisi-footer .btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-height: 560px) {
+  .modal-teknisi-header {
+    padding: 10px 16px;
+  }
+
+  .modal-teknisi-body {
+    padding: 12px 16px;
+  }
+
+  .modal-teknisi-body .form-group {
+    margin-bottom: 8px;
+  }
+
+  .modal-teknisi-grid {
+    gap: 8px;
+  }
+
+  .modal-teknisi-footer {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
 }

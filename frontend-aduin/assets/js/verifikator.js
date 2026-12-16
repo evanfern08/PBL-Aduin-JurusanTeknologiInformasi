@@ -865,10 +865,12 @@
     const fotoBox = $('detailFotoContainer');
     if (fotoBox) {
       if (d.foto_list.length) {
+        const gid = 'verif-detail-kerusakan-' + d.id_pengaduan;
+        A.registerLightboxGroup(gid, d.foto_list.map((f) => ({ url: f, caption: 'Foto Kerusakan' })));
         fotoBox.style.display = 'block';
         fotoBox.innerHTML = '<div class="detail-section-label">Foto Bukti Kerusakan:</div><div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%;margin-top:0;">' +
-          d.foto_list.map((f) => '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) +
-            '" alt="Foto kerusakan" style="height:110px;border-radius:8px;border:1px solid #e2e8f0;object-fit:cover;"></a>').join('') + '</div>';
+          d.foto_list.map((f, idx) => '<img src="' + esc(A.fileUrl(f)) +
+            '" alt="Foto kerusakan" data-lightbox-group="' + esc(gid) + '" data-index="' + idx + '" style="height:110px;border-radius:8px;border:1px solid #e2e8f0;object-fit:cover;">').join('') + '</div>';
       } else { fotoBox.style.display = 'none'; fotoBox.innerHTML = ''; }
     }
 
@@ -876,8 +878,13 @@
     if (hasil) {
       if (d.catatan_teknisi || d.foto_hasil || d.foto_sebelum) {
         hasil.style.display = 'block';
-        const foto = (judul, p) => p ? '<section class="detail-section"><h4 class="detail-section-label">' + esc(judul) + '</h4><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
-          '" alt="' + esc(judul) + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></section>' : '';
+        const gidHasil = 'verif-detail-hasil-' + d.id_pengaduan;
+        const galeriHasil = [];
+        if (d.foto_sebelum) galeriHasil.push({ url: d.foto_sebelum, caption: 'Foto Sebelum' });
+        if (d.foto_hasil) galeriHasil.push({ url: d.foto_hasil, caption: 'Foto Sesudah (Hasil)' });
+        A.registerLightboxGroup(gidHasil, galeriHasil);
+        const foto = (judul, p, idx) => p ? '<section class="detail-section"><h4 class="detail-section-label">' + esc(judul) + '</h4><img src="' + esc(A.fileUrl(p)) +
+          '" alt="' + esc(judul) + '" data-lightbox-group="' + esc(gidHasil) + '" data-index="' + idx + '" style="max-width:100%;max-height:150px;border-radius:8px;"></section>' : '';
         const catatanTeknisi = d.catatan_teknisi || '';
         const usulPusat = catatanTeknisi.startsWith('[Usul ke Pusat] ');
         const catatanTampil = usulPusat ? catatanTeknisi.slice('[Usul ke Pusat] '.length) : catatanTeknisi;
@@ -885,7 +892,7 @@
           (usulPusat ? '<div class="detail-copy-box detail-copy-box-info"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</div>' : '') +
           '<h4 class="detail-section-label">Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + '</h4>' +
           '<div class="detail-copy-box detail-copy-box-warning">' + esc(catatanTampil || '-') + '</div>' +
-          foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
+          foto('Foto sebelum', d.foto_sebelum, 0) + foto('Foto sesudah', d.foto_hasil, d.foto_sebelum ? 1 : 0);
       } else { hasil.style.display = 'none'; }
     }
 
