@@ -519,6 +519,70 @@ function terjemahkan_error_db(PDOException $e, string $pesanDefault): string {
     }
 }
 
+/**
+ * Verifikasi ulang password Super Admin saat melakukan tindakan berbahaya.
+ * Gagal -> 403 JSON.
+ */
+function verifikasi_password_admin(PDO $pdo, int $idAdmin, string $passwordAdmin): void {
+    if ($passwordAdmin === '') {
+        json_response(null, 'Konfirmasi password Super Admin wajib diisi untuk tindakan ini.', 403);
+    }
+    $stmt = $pdo->prepare("SELECT password FROM users WHERE id_user = :id AND role = 'superadmin' AND aktif = TRUE");
+    $stmt->execute([':id' => $idAdmin]);
+    $hash = $stmt->fetchColumn();
+    if ($hash === false || !cek_password($passwordAdmin, (string)$hash)) {
+        json_response(null, 'Password Super Admin tidak sesuai.', 403);
+    }
+}
+
+/**
+ * Hitung data terkait milik suatu user (laporan, tugas, riwayat, audit) untuk validasi hapus/ubah peran.
+ */
+function cek_keterkaitan_user(PDO $pdo, int $idUser): array {
+    $stmt = $pdo->prepare(
+        "SELECT
+            (SELECT COUNT(*) FROM pengaduan WHERE id_pelapor = :u1 OR id_verifikator = :u2) AS laporan,
+            (SELECT COUNT(*) FROM penanganan_tugas WHERE id_teknisi = :u3) AS tugas,
+            (SELECT COUNT(*) FROM riwayat_status WHERE changed_by = :u4) AS riwayat,
+            (SELECT COUNT(*) FROM audit_log WHERE id_admin = :u5) AS audit"
+    );
+    $stmt->execute([
+        ':u1' => $idUser, ':u2' => $idUser,
+        ':u3' => $idUser, ':u4' => $idUser, ':u5' => $idUser,
+    ]);
+    $row = $stmt->fetch() ?: [];
+    return [
+        'laporan' => (int)($row['laporan'] ?? 0),
+        'tugas'   => (int)($row['tugas'] ?? 0),
+        'riwayat' => (int)($row['riwayat'] ?? 0),
+        'audit'   => (int)($row['audit'] ?? 0),
+    ];
+}
+
+/**
+ * Buat password sementara acak yang mudah dibaca (tanpa karakter ambigu 0/O/1/l/I).
+ */
+function buat_password_sementara(int $panjang = 12): string {
+    $hurufBesar = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $hurufKecil = 'abcdefghijkmnpqrstuvwxyz';
+    $angka      = '23456789';
+    $semua      = $hurufBesar . $hurufKecil . $angka;
+
+    $chars = [
+        $hurufBesar[random_int(0, strlen($hurufBesar) - 1)],
+        $hurufKecil[random_int(0, strlen($hurufKecil) - 1)],
+        $angka[random_int(0, strlen($angka) - 1)],
+    ];
+    for ($i = count($chars); $i < $panjang; $i++) {
+        $chars[] = $semua[random_int(0, strlen($semua) - 1)];
+    }
+    for ($i = count($chars) - 1; $i > 0; $i--) {
+        $j = random_int(0, $i);
+        [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+    }
+    return implode('', $chars);
+}
+
 /* ======================================================================
    4. PENGADUAN: query bersama & format hasil
    ====================================================================== */

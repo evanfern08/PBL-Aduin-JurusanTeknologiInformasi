@@ -86,7 +86,7 @@
       <header class="content-header">
         <div>
           <span class="header-breadcrumb">Super Admin / <strong>Kelola Akun</strong></span>
-          <h1 class="header-title">Daftar Akun Pengguna</h1>
+          <h1 class="header-title">Kelola Akun Pengguna</h1>
         </div>
         <div class="header-actions">
           <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Super Admin</span>
@@ -94,12 +94,12 @@
       </header>
 
       <main class="content-body">
-        <!-- KARTU PENCARIAN & FILTER -->
+        <!-- KARTU PENCARIAN, AKSI & FILTER -->
         <section class="glass-card">
           <div class="sa-toolbar">
             <div>
               <h2 class="card-title" style="margin:0;">Daftar Akun Sistem</h2>
-              <p class="card-subtitle">Cari berdasarkan nama, email, atau NIM/NIP serta saring menurut peran dan status aktif.</p>
+              <p class="card-subtitle">Buat, ubah, aktif/nonaktifkan, reset password, dan hapus akun tanpa data terkait.</p>
             </div>
             <div class="sa-toolbar-controls">
               <label class="sa-search-wrap">
@@ -107,9 +107,9 @@
                 <input type="search" id="akunSearchInput" class="glass-input"
                   placeholder="Cari nama, email, NIM/NIP...">
               </label>
-              <button type="button" id="btnRefreshAkun" class="btn btn-primary">
-                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-                <span>Muat Ulang</span>
+              <button type="button" id="btnTambahAkun" class="btn btn-primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Tambah Akun</span>
               </button>
             </div>
           </div>
@@ -149,10 +149,10 @@
           </button>
         </div>
 
-        <!-- TABEL AKUN -->
+        <!-- TABEL AKUN (KARTU DI MOBILE) -->
         <section class="glass-card" style="padding:0;overflow:hidden;">
-          <div class="table-wrapper">
-            <table class="data-table">
+          <div class="table-wrapper sa-card-table-wrap">
+            <table class="data-table sa-card-table">
               <thead>
                 <tr>
                   <th class="text-center" style="width:54px;">No</th>
@@ -160,11 +160,11 @@
                   <th>NIM / NIP</th>
                   <th>Peran</th>
                   <th>Status</th>
-                  <th class="text-right" style="width:84px;">Detail</th>
+                  <th class="text-right" style="width:210px;">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tabelAkunBody">
-                <tr>
+                <tr class="sa-empty-row">
                   <td colspan="6" class="text-center" style="padding:32px;color:var(--muted);">Memuat data akun...</td>
                 </tr>
               </tbody>
@@ -190,7 +190,7 @@
 
   </div>
 
-  <!-- MODAL DETAIL AKUN (BACA SAJA) -->
+  <!-- MODAL DETAIL AKUN -->
   <div id="modalDetailAkun" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
     <div class="modal-box sa-modal-box">
       <div class="modal-header">
@@ -203,6 +203,220 @@
       <div class="modal-body" id="detailModalBody"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-close-modal="modalDetailAkun">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BUAT / UBAH AKUN (GRID LABEL:NILAI SEJAJAR) -->
+  <div id="modalFormAkun" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="formAkunTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="formAkunTitle">Tambah Akun Baru</h3>
+          <span class="modal-subtitle" id="formAkunSubtitle">Akun buatan admin otomatis aktif dan terverifikasi email</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalFormAkun" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="formAkun" class="modal-body" novalidate>
+        <input type="hidden" id="akunIdInput">
+        <div id="formAkunError" class="sa-danger-box hidden"></div>
+
+        <div class="sa-form-info-grid">
+          <label class="sa-info-label" for="akunNama">Nama Lengkap *</label>
+          <span class="sa-info-colon">:</span>
+          <div class="sa-info-value">
+            <input type="text" id="akunNama" class="glass-input" maxlength="100" placeholder="Nama lengkap pengguna" required>
+          </div>
+
+          <label class="sa-info-label" for="akunEmail">Email *</label>
+          <span class="sa-info-colon">:</span>
+          <div class="sa-info-value">
+            <input type="email" id="akunEmail" class="glass-input" maxlength="100" placeholder="nama@polinema.ac.id" required>
+          </div>
+
+          <label class="sa-info-label" for="akunRole">Peran *</label>
+          <span class="sa-info-colon">:</span>
+          <div class="sa-info-value">
+            <select id="akunRole" class="glass-input" required>
+              <option value="mahasiswa">Mahasiswa (Pelapor)</option>
+              <option value="dosen">Dosen (Pelapor)</option>
+              <option value="sekjur">Verifikator (Sekjur/Kajur)</option>
+              <option value="teknisi">Teknisi</option>
+              <option value="superadmin">Super Admin</option>
+            </select>
+          </div>
+
+          <label class="sa-info-label" for="akunNomorInduk" id="labelNomorInduk">NIM *</label>
+          <span class="sa-info-colon" id="colonNomorInduk">:</span>
+          <div class="sa-info-value" id="wrapNomorInduk">
+            <input type="text" id="akunNomorInduk" class="glass-input" maxlength="30" placeholder="Masukkan NIM/NIP">
+          </div>
+
+          <label class="sa-info-label hidden" for="akunProdi" id="labelProdi">Program Studi</label>
+          <span class="sa-info-colon hidden" id="colonProdi">:</span>
+          <div class="sa-info-value hidden" id="wrapProdi">
+            <input type="text" id="akunProdi" class="glass-input" maxlength="100" placeholder="Teknologi Informasi">
+          </div>
+
+          <label class="sa-info-label hidden" for="akunBidang" id="labelBidang">Bidang Keahlian</label>
+          <span class="sa-info-colon hidden" id="colonBidang">:</span>
+          <div class="sa-info-value hidden" id="wrapBidang">
+            <input type="text" id="akunBidang" class="glass-input" maxlength="100" placeholder="Dosen JTI">
+          </div>
+
+          <label class="sa-info-label hidden" for="akunJabatan" id="labelJabatan">Jabatan</label>
+          <span class="sa-info-colon hidden" id="colonJabatan">:</span>
+          <div class="sa-info-value hidden" id="wrapJabatan">
+            <input type="text" id="akunJabatan" class="glass-input" maxlength="100" placeholder="Sekretaris Jurusan">
+          </div>
+
+          <label class="sa-info-label hidden" for="akunSpesialisasi" id="labelSpesialisasi">Spesialisasi</label>
+          <span class="sa-info-colon hidden" id="colonSpesialisasi">:</span>
+          <div class="sa-info-value hidden" id="wrapSpesialisasi">
+            <select id="akunSpesialisasi" class="glass-input">
+              <option value="Umum">Umum</option>
+              <option value="AC / Pendingin">AC / Pendingin</option>
+              <option value="Kelistrikan">Kelistrikan</option>
+              <option value="Jaringan / IT">Jaringan / IT</option>
+              <option value="Furnitur">Furnitur</option>
+            </select>
+          </div>
+
+          <label class="sa-info-label hidden" for="akunStatusTeknisi" id="labelStatusTeknisi">Status Teknisi</label>
+          <span class="sa-info-colon hidden" id="colonStatusTeknisi">:</span>
+          <div class="sa-info-value hidden" id="wrapStatusTeknisi">
+            <select id="akunStatusTeknisi" class="glass-input">
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="groupPasswordBuat" class="form-group">
+          <label class="sa-check-row" style="margin-bottom:8px;">
+            <input type="checkbox" id="akunAutoPassword" checked>
+            <span>Buat acak otomatis (ditampilkan sekali)</span>
+          </label>
+          <div id="wrapManualPassword" class="hidden">
+            <label class="form-label" for="akunPasswordManual">Ketik Password Awal (minimal 8 karakter) *</label>
+            <input type="password" id="akunPasswordManual" class="glass-input" minlength="8" autocomplete="new-password"
+              placeholder="Minimal 8 karakter">
+          </div>
+        </div>
+
+        <div id="groupVerifEdit" class="form-group hidden">
+          <label class="sa-check-row">
+            <input type="checkbox" id="akunEmailTerverifikasi">
+            <span>Tandai email sudah terverifikasi (lewati OTP)</span>
+          </label>
+        </div>
+
+        <div id="roleChangeWarning" class="sa-warning-box hidden">
+          Mengubah peran ditolak jika akun sudah memiliki riwayat laporan atau tugas.
+        </div>
+
+        <div id="groupFormPasswordAdmin" class="form-group hidden">
+          <div class="sa-warning-box" style="margin-bottom:8px;">
+            Tindakan ini memerlukan konfirmasi password <strong>Super Admin</strong> Anda.
+          </div>
+          <label class="form-label" for="formPasswordAdmin">Password Super Admin Anda *</label>
+          <input type="password" id="formPasswordAdmin" class="glass-input" autocomplete="current-password"
+            placeholder="Masukkan password Anda">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalFormAkun">Batal</button>
+          <button type="submit" id="btnSimpanAkun" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            <span>Simpan Akun</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI AKSI BERBAHAYA (RESET PASSWORD / HAPUS AKUN) -->
+  <div id="modalKonfirmasiAdmin" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="konfirmTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="konfirmTitle">Konfirmasi Tindakan</h3>
+          <span class="modal-subtitle" id="konfirmSubtitle">Diperlukan verifikasi password Super Admin</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalKonfirmasiAdmin" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="formKonfirmasiAdmin" class="modal-body" novalidate>
+        <div id="konfirmTargetInfo" class="sa-info-grid"></div>
+        <div id="konfirmPesanBox" class="sa-warning-box"></div>
+        <div id="konfirmErrorBox" class="sa-danger-box hidden"></div>
+
+        <!-- Opsi mode reset password -->
+        <div id="groupResetPasswordMode" class="form-group hidden">
+          <label class="sa-check-row" style="margin-bottom:8px;">
+            <input type="checkbox" id="resetAutoPassword" checked>
+            <span>Buat password sementara acak otomatis (ditampilkan sekali)</span>
+          </label>
+          <div id="wrapResetManual" class="hidden">
+            <label class="form-label" for="resetPasswordManual">Ketik Password Baru (minimal 8 karakter) *</label>
+            <input type="password" id="resetPasswordManual" class="glass-input" minlength="8" autocomplete="new-password"
+              placeholder="Minimal 8 karakter">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="konfirmPasswordAdmin">Password Super Admin Anda *</label>
+          <input type="password" id="konfirmPasswordAdmin" class="glass-input" autocomplete="current-password"
+            placeholder="Masukkan password Super Admin untuk melanjutkan" required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalKonfirmasiAdmin">Batal</button>
+          <button type="button" id="btnAlternatifNonaktif" class="btn btn-purple hidden">
+            <i class="fa-solid fa-user-slash" aria-hidden="true"></i>
+            <span>Nonaktifkan Akun</span>
+          </button>
+          <button type="submit" id="btnKonfirmSubmit" class="btn btn-danger">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            <span id="btnKonfirmSubmitLabel">Konfirmasi</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMPILKAN PASSWORD SEMENTARA SATU KALI -->
+  <div id="modalPasswordSementara" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tempPwTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="tempPwTitle">Password Sementara</h3>
+          <span class="modal-subtitle" id="tempPwSubtitle">Tidak akan ditampilkan lagi</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalPasswordSementara" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="sa-warning-box">
+          <strong>Tidak akan ditampilkan lagi.</strong> Catat atau salin password sementara berikut sekarang sebelum menutup jendela ini.
+        </div>
+        <div id="tempPwInfo" class="sa-info-grid"></div>
+        <div class="sa-temp-password-box">
+          <code class="sa-temp-password-code" id="tempPwValue">-</code>
+          <button type="button" id="btnSalinPassword" class="btn btn-primary">
+            <i class="fa-regular fa-copy" aria-hidden="true"></i>
+            <span>Salin</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-close-modal="modalPasswordSementara">
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
+          <span>Selesai</span>
+        </button>
       </div>
     </div>
   </div>
