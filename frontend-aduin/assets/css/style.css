@@ -3088,6 +3088,52 @@ select.glass-input { cursor: pointer; }
   overflow: hidden;
 }
 
+.task-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.task-meta-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.task-meta-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+.task-meta-text {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task-desc {
+  min-width: 0;
+  margin: 12px 0 10px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.task-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+
 .report-detail-result {
   padding: 0;
   border-radius: 0;

@@ -67,12 +67,14 @@
       '<div class="task-body">' +
       '<h3 class="card-title">' + esc(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
       '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
-      '<p class="text-muted" style="margin:10px 0;"><i class="fa-solid fa-location-dot"></i> ' + esc(t.nama_ruangan) + '</p>' +
-      '<p class="text-muted"><i class="fa-regular fa-user"></i> ' + esc(t.nama_pelapor) + '</p>' +
-      '<p class="text-muted" style="margin-bottom:10px;"><i class="fa-regular fa-clock"></i> ' +
-      (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</p>' +
-      '<p style="font-size:13px;color:#475569;margin-bottom:10px;">' + esc(t.deskripsi) + '</p>' +
-      (t.foto_list.length ? '<div style="display:flex;gap:6px;margin-bottom:10px;">' + t.foto_list.slice(0, 3).map((f) =>
+      '<div class="task-meta">' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-solid fa-location-dot"></i></span><span class="task-meta-text">' + esc(t.nama_ruangan) + '</span></div>' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-regular fa-user"></i></span><span class="task-meta-text">' + esc(t.nama_pelapor) + '</span></div>' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-regular fa-clock"></i></span><span class="task-meta-text">' +
+      (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</span></div>' +
+      '</div>' +
+      '<p class="task-desc">' + esc(t.deskripsi) + '</p>' +
+      (t.foto_list.length ? '<div class="task-photos">' + t.foto_list.slice(0, 3).map((f) =>
         '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;"></a>').join('') + '</div>' : '') +
       revisi + tombol + '</div>';
 
