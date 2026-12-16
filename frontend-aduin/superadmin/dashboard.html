@@ -22,7 +22,8 @@
       <div class="sidebar-top">
         <a href="dashboard.html" class="sidebar-brand">
           <div class="sidebar-brand-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"></path>
             </svg>
           </div>
@@ -36,6 +37,10 @@
           <a href="dashboard.html" class="nav-link active" aria-current="page">
             <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
             <span>Dashboard</span>
+          </a>
+          <a href="akun.html" class="nav-link">
+            <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
+            <span>Kelola Akun</span>
           </a>
           <a href="../pengaturan.html" class="nav-link">
             <i class="fa-solid fa-gear" aria-hidden="true"></i>
@@ -53,7 +58,12 @@
           </div>
         </div>
         <a href="../login.html" class="btn-logout">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
           <span>Keluar</span>
         </a>
       </div>
@@ -73,50 +83,93 @@
 
       <main class="content-body">
         <section class="glass-card">
-          <div class="card-header" style="margin-bottom: 0;">
+          <div class="sa-toolbar">
             <div>
-              <h2 class="card-title">Ringkasan Sistem Akun</h2>
-              <p class="card-subtitle">Pantau distribusi akun terdaftar per peran di sistem ADUIN.</p>
+              <h2 class="card-title" style="margin:0;">Ringkasan Sistem ADUIN</h2>
+              <p class="card-subtitle">Pantau jumlah akun per peran, status laporan, dan aktivitas admin terbaru.</p>
+            </div>
+            <div class="sa-shortcut-grid">
+              <a href="akun.html" class="btn btn-primary">
+                <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
+                <span>Kelola Akun</span>
+              </a>
+              <a href="../pengaturan.html" class="btn btn-ghost">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                <span>Pengaturan</span>
+              </a>
             </div>
           </div>
           <p id="dashboardStatusMsg" class="text-muted" style="margin: 10px 0 0; font-size: 13px;" hidden></p>
         </section>
 
-        <section class="metric-grid" aria-label="Ringkasan akun per peran">
-          <div class="glass-card metric-card">
-            <span class="metric-label">Total Akun</span>
-            <strong class="metric-value" id="metricTotal">–</strong>
-            <span class="metric-note" id="noteNonaktif">Memuat data...</span>
+        <!-- AKUN PER PERAN -->
+        <section aria-label="Ringkasan akun per peran">
+          <p class="sa-section-title" style="margin-bottom: 10px;">Akun Pengguna</p>
+          <div class="metric-grid">
+            <div class="glass-card metric-card">
+              <span class="metric-label">Total Akun</span>
+              <strong class="metric-value" id="metricTotal">–</strong>
+              <span class="metric-note" id="noteAktifNonaktif">Memuat data...</span>
+            </div>
+            <div class="glass-card metric-card">
+              <span class="metric-label">Pelapor</span>
+              <strong class="metric-value" id="metricPelapor">–</strong>
+              <span class="metric-note" id="notePelaporDetail">Mahasiswa &amp; Dosen</span>
+            </div>
+            <div class="glass-card metric-card">
+              <span class="metric-label">Verifikator &amp; Teknisi</span>
+              <strong class="metric-value" id="metricPetugas">–</strong>
+              <span class="metric-note" id="notePetugasDetail">Sekjur &amp; Teknisi</span>
+            </div>
+            <div class="glass-card metric-card">
+              <span class="metric-label">Perlu Perhatian</span>
+              <strong class="metric-value" id="metricBelumVerif">–</strong>
+              <span class="metric-note" id="noteAdminNonaktif">Belum verifikasi email</span>
+            </div>
           </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Pelapor</span>
-            <strong class="metric-value" id="metricPelapor">–</strong>
-            <span class="metric-note" id="notePelaporDetail">Mahasiswa &amp; Dosen</span>
+        </section>
+
+        <!-- LAPORAN PER STATUS -->
+        <section aria-label="Ringkasan laporan per status">
+          <p class="sa-section-title" style="margin-bottom: 10px;">Laporan Kerusakan per Status</p>
+          <div class="metric-grid">
+            <div class="glass-card metric-card metric-card-compact">
+              <span class="metric-label">Total Laporan</span>
+              <strong class="metric-value" id="lapTotal">–</strong>
+              <span class="metric-note">Semua pengaduan masuk</span>
+            </div>
+            <div class="glass-card metric-card metric-card-compact">
+              <span class="metric-label">Menunggu Verifikasi</span>
+              <strong class="metric-value" id="lapMenunggu">–</strong>
+              <span class="metric-note">Antrean verifikator</span>
+            </div>
+            <div class="glass-card metric-card metric-card-compact">
+              <span class="metric-label">Dalam Proses</span>
+              <strong class="metric-value" id="lapProses">–</strong>
+              <span class="metric-note" id="noteLapProsesDetail">Perbaikan, Review &amp; Pusat</span>
+            </div>
+            <div class="glass-card metric-card metric-card-compact">
+              <span class="metric-label">Selesai &amp; Ditolak</span>
+              <strong class="metric-value" id="lapSelesai">–</strong>
+              <span class="metric-note" id="noteLapAkhirDetail">Selesai / Ditolak</span>
+            </div>
           </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Verifikator</span>
-            <strong class="metric-value" id="metricVerifikator">–</strong>
-            <span class="metric-note">Sekjur / Kajur</span>
+        </section>
+
+        <!-- 5 AKTIVITAS TERBARU -->
+        <section class="glass-card" aria-label="Aktivitas admin terbaru">
+          <div class="sa-section-header">
+            <div>
+              <h2 class="card-title" style="margin:0;">Aktivitas Admin Terbaru</h2>
+              <p class="card-subtitle">5 tindakan tulis terakhir oleh Super Admin.</p>
+            </div>
+            <a href="akun.html" class="btn btn-ghost">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              <span>Buka Kelola Akun</span>
+            </a>
           </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Teknisi</span>
-            <strong class="metric-value" id="metricTeknisi">–</strong>
-            <span class="metric-note">Petugas perbaikan</span>
-          </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Super Admin</span>
-            <strong class="metric-value" id="metricSuperadmin">–</strong>
-            <span class="metric-note">Administrator sistem</span>
-          </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Belum Verifikasi Email</span>
-            <strong class="metric-value" id="metricBelumVerif">–</strong>
-            <span class="metric-note">Pelapor menunggu OTP</span>
-          </div>
-          <div class="glass-card metric-card">
-            <span class="metric-label">Akun Nonaktif</span>
-            <strong class="metric-value" id="metricNonaktif">–</strong>
-            <span class="metric-note">Diblokir dari login</span>
+          <div id="auditRecentList" class="sa-audit-list">
+            <p class="text-muted" style="margin:0;font-size:13px;">Memuat aktivitas terbaru...</p>
           </div>
         </section>
       </main>
