@@ -717,6 +717,12 @@
       });
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+      }
+    });
+
     document.getElementById('tablePills').addEventListener('click', (e) => {
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;

@@ -641,6 +641,12 @@
       });
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+      }
+    });
+
     const searchInput = document.getElementById('akunSearchInput');
     if (searchInput) {
       searchInput.addEventListener('input', () => {

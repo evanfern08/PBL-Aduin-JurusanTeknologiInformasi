@@ -116,6 +116,7 @@
     const tbody = document.getElementById('tabelMasterBody');
     if (!tbody) return;
     const tr = document.createElement('tr');
+    tr.className = 'sa-empty-row';
     const td = el('td', 'text-center', pesan);
     td.colSpan = 5;
     td.style.padding = '32px';
@@ -167,6 +168,7 @@
       const dipakai = jumlahLaporan > 0;
 
       const tdNo = el('td', 'text-center', offset + idx + 1);
+      tdNo.setAttribute('data-label', 'No');
       tdNo.style.color = 'var(--muted)';
       tdNo.style.fontWeight = '700';
 
@@ -174,13 +176,18 @@
       let tdCol3;
       if (state.jenis === 'ruangan') {
         tdCol2 = el('td', 'cell-name', item.nama_ruangan);
+        tdCol2.setAttribute('data-label', 'Nama Ruangan');
         tdCol3 = el('td', null, 'Lantai ' + item.lantai);
+        tdCol3.setAttribute('data-label', 'Lantai');
       } else {
         tdCol2 = el('td', 'cell-name', item.nama_kategori);
+        tdCol2.setAttribute('data-label', 'Nama Kategori');
         tdCol3 = el('td', 'cell-meta', item.deskripsi || '–');
+        tdCol3.setAttribute('data-label', 'Deskripsi');
       }
 
       const tdPakai = document.createElement('td');
+      tdPakai.setAttribute('data-label', 'Dipakai Laporan');
       tdPakai.appendChild(
         el(
           'span',
@@ -191,6 +198,7 @@
 
       const tdAksi = document.createElement('td');
       tdAksi.className = 'text-right';
+      tdAksi.setAttribute('data-label', 'Aksi');
       const group = el('div', 'action-group');
       group.style.justifyContent = 'flex-end';
 
@@ -427,6 +435,12 @@
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) overlay.classList.add('hidden');
       });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+      }
     });
 
     document.querySelectorAll('.sa-tab').forEach((tab) => {
