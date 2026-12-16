@@ -848,8 +848,11 @@
     const waktuVerifikasi = ditolak
       ? (d.ditolak_at || d.diverifikasi_at || d.tanggal_verifikasi)
       : (d.diverifikasi_at || d.tanggal_verifikasi);
-    setText('detailVerifikasi', (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
-      (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
+    const verifikasiValue = $('detailVerifikasi');
+    if (verifikasiValue && verifikasiValue.previousElementSibling) {
+      verifikasiValue.previousElementSibling.textContent = ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:';
+    }
+    setText('detailVerifikasi', (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
     setText('detailTanggal', A.tanggalJam(d.tanggal_lapor));
     setText('detailDeskripsi', d.deskripsi || '-');
 
@@ -857,7 +860,7 @@
     if (fotoBox) {
       if (d.foto_list.length) {
         fotoBox.style.display = 'block';
-        fotoBox.innerHTML = '<strong>Foto Bukti Kerusakan:</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+        fotoBox.innerHTML = '<div class="detail-section-label">Foto Bukti Kerusakan:</div><div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%;margin-top:0;">' +
           d.foto_list.map((f) => '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) +
             '" alt="Foto kerusakan" style="height:110px;border-radius:8px;border:1px solid #e2e8f0;object-fit:cover;"></a>').join('') + '</div>';
       } else { fotoBox.style.display = 'none'; fotoBox.innerHTML = ''; }
@@ -867,15 +870,16 @@
     if (hasil) {
       if (d.catatan_teknisi || d.foto_hasil || d.foto_sebelum) {
         hasil.style.display = 'block';
-        const foto = (judul, p) => p ? '<div style="margin-top:8px;"><em>' + judul + '</em><br><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
-          '" alt="' + judul + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></div>' : '';
+        const foto = (judul, p) => p ? '<section class="detail-section"><h4 class="detail-section-label">' + esc(judul) + '</h4><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
+          '" alt="' + esc(judul) + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></section>' : '';
         const catatanTeknisi = d.catatan_teknisi || '';
         const usulPusat = catatanTeknisi.startsWith('[Usul ke Pusat] ');
         const catatanTampil = usulPusat ? catatanTeknisi.slice('[Usul ke Pusat] '.length) : catatanTeknisi;
         hasil.innerHTML =
-          (usulPusat ? '<p style="background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</p>' : '') +
-          '<strong>Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + ':</strong><br>' +
-          esc(catatanTampil || '-') + foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
+          (usulPusat ? '<div class="detail-copy-box detail-copy-box-info"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</div>' : '') +
+          '<h4 class="detail-section-label">Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + '</h4>' +
+          '<div class="detail-copy-box detail-copy-box-warning">' + esc(catatanTampil || '-') + '</div>' +
+          foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
       } else { hasil.style.display = 'none'; }
     }
 
