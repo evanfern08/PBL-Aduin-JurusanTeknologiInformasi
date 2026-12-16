@@ -86,7 +86,7 @@ DO $$
 DECLARE
     v_nama          text := 'Super Admin ADUIN';
     v_email         text := 'superadmin@polinema.ac.id';
-    v_password_hash text := '8824cba8aaba00851f1f307c9213e861a0c9004c3e27897118a2e3433d938007';
+    v_password_hash text := '123455678';
 BEGIN
     IF v_password_hash !~ '^\$(2[aby]|argon2id|argon2i)\$' THEN
         RAISE NOTICE 'Seed Super Admin dilewati: ganti v_password_hash dengan output password_hash() PHP yang valid.';
