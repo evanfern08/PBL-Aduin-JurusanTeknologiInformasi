@@ -105,7 +105,7 @@
 
     let html =
       '<div class="riwayat-head"><div>' +
-      '<h3 class="riwayat-title">' + esc(r.judul_laporan) + '<span class="riwayat-code">#' + r.id_pengaduan + '</span></h3>' +
+      '<h3 class="riwayat-title">' + A.formatJudul(r.judul_laporan) + '<span class="riwayat-code">#' + r.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(r.nama_ruangan) + ' · ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
       '<p class="riwayat-meta">Pelapor: ' + esc(r.nama_pelapor) + ' · ' + esc(r.nama_kategori) + '</p></div>' +
       '<span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></div>';
@@ -156,26 +156,29 @@
       ? (r.ditolak_oleh || r.diverifikasi_oleh || r.nama_verifikator)
       : (r.diverifikasi_oleh || r.nama_verifikator);
     modal.innerHTML =
-      '<div class="modal-box" style="max-width:560px;max-height:90vh;overflow:auto;">' +
-      '<div class="modal-header"><div><h3 class="modal-title">' + esc(r.judul_laporan) + '</h3>' +
+      '<div class="modal-box modal-box-scroll modal-detail" style="max-width:560px;">' +
+      '<div class="modal-header"><div><h3 class="modal-title">' + A.formatJudul(r.judul_laporan) + '</h3>' +
       '<span class="modal-subtitle">#' + r.id_pengaduan + ' · ' + esc(r.nama_ruangan) + '</span></div>' +
       '<button type="button" class="modal-close" id="close-modal">&times;</button></div>' +
-      '<div class="modal-body" style="font-size:13px;">' +
-      '<p><strong>Kategori:</strong> ' + esc(r.nama_kategori) + '</p>' +
-      '<p><strong>Status:</strong> <span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></p>' +
+      '<div class="modal-body detail-modal-body">' +
+      '<div class="detail-grid">' +
+      '<div class="detail-row"><span class="detail-label">Kategori:</span><span class="detail-value">' + esc(r.nama_kategori) + '</span></div>' +
+      '<div class="detail-row"><span class="detail-label">Status:</span><span class="detail-value"><span class="status-pill ' + A.pillClass(s) + '">' + esc(s) + '</span></span></div>' +
       (sudahDiputuskan
-        ? '<p><strong>' + (ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:') + '</strong> ' +
-          esc(namaVerifikator || '-') + ' · ' + esc(A.tanggalJam(waktuVerifikasi)) + '</p>'
+        ? '<div class="detail-row"><span class="detail-label">' + (ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:') + '</span><span class="detail-value">' +
+          esc(namaVerifikator || '-') + ' · ' + esc(A.tanggalJam(waktuVerifikasi)) + '</span></div>'
         : '') +
-      '<p><strong>Dilaporkan:</strong> ' + A.tanggalJam(r.tanggal_lapor) + '</p>' +
-      '<p><strong>Deskripsi:</strong> ' + esc(r.deskripsi) + '</p>' +
-      (r.alasan_penolakan ? '<p style="color:#b91c1c;"><strong>Alasan dikembalikan:</strong> ' + esc(r.alasan_penolakan) + '</p>' : '') +
-      '<p><strong>Dokumentasi foto (' + r.foto_list.length + '):</strong></p>' +
+      '<div class="detail-row"><span class="detail-label">Dilaporkan:</span><span class="detail-value">' + A.tanggalJam(r.tanggal_lapor) + '</span></div>' +
+      '</div>' +
+      '<section class="detail-section"><h4 class="detail-section-label">Deskripsi</h4><div class="detail-copy-box">' + esc(r.deskripsi) + '</div></section>' +
+      (r.alasan_penolakan ? '<section class="detail-section"><h4 class="detail-section-label">Alasan dikembalikan</h4><div class="detail-copy-box detail-copy-box-warning">' + esc(r.alasan_penolakan) + '</div></section>' : '') +
+      '<section class="detail-section"><h4 class="detail-section-label">Dokumentasi foto (' + r.foto_list.length + ')</h4>' +
       (r.foto_list.length
-        ? '<div class="gallery-thumb-grid" style="max-width:100%;">' +
+        ? '<div class="gallery-thumb-grid" style="max-width:100%;margin-top:0;">' +
           r.foto_list.map((f, i) => '<img src="' + esc(A.fileUrl(f)) + '" class="thumb-preview" alt="Dokumentasi ' + (i + 1) + '" data-detail-photo-index="' + i + '">').join('') +
           '</div>'
-        : '<p class="text-muted">Tidak ada foto.</p>') +
+        : '<p class="detail-empty">Tidak ada foto.</p>') +
+      '</section>' +
       '</div></div>';
       modal.classList.remove('hidden');
       document.getElementById('close-modal').onclick = () => modal.classList.add('hidden');

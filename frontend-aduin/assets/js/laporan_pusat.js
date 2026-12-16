@@ -115,7 +115,7 @@
                 '<td class="text-center"><input type="checkbox" data-select-pusat-report="' + l.id_pengaduan +
                 '" aria-label="Pilih laporan #' + l.id_pengaduan + '"' +
                 (laporanTerpilih.has(l.id_pengaduan) ? ' checked' : '') + '></td>' +
-                '<td><span class="cell-meta">#' + l.id_pengaduan + '</span><br><span class="cell-name">' + esc(l.judul_laporan) +
+                '<td><span class="cell-meta">#' + l.id_pengaduan + '</span><br><span class="cell-name">' + A.formatJudul(l.judul_laporan) +
                 '</span><span class="cell-meta" style="display:block;margin-top:4px;">' + esc(l.nama_pelapor) + ' · ' +
                 (l.role_pelapor === 'dosen' ? 'NIP' : 'NIM') + ': ' + esc(l.identitas_pelapor || '-') + '</span></td>' +
                 '<td><span class="cell-name">' + esc(l.nama_ruangan) + '</span><span class="cell-meta" style="display:block;margin-top:4px;">Lantai ' +

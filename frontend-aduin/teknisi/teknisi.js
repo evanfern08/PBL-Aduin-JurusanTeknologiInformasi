@@ -56,8 +56,13 @@
     card.className = 'glass-card task-card';
     card.dataset.status = t.status_tugas;
 
-    const revisi = t.revisi_ke > 0 && t.catatan_revisi && !selesai
-      ? '<p style="font-size:12px;color:#b45309;margin:8px 0;">Revisi ke-' + t.revisi_ke + ': ' + esc(t.catatan_revisi) + '</p>' : '';
+    const adaRevisi = t.revisi_ke > 0 && t.catatan_revisi && !selesai;
+    if (adaRevisi) card.classList.add('report-revision-card');
+    const badgeRevisi = adaRevisi
+      ? '<span class="revision-badge">Revisi ke-' + esc(t.revisi_ke) + '</span>' : '';
+    const revisi = adaRevisi
+      ? '<div class="revision-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Revisi ke-' +
+        esc(t.revisi_ke) + ': ' + esc(t.catatan_revisi) + '</span></div>' : '';
 
     const tombol = selesai
       ? '<button class="btn btn-ghost" style="width:100%;border:1px solid #cbd5e1;" data-aksi="detail">Lihat Detail Pengerjaan</button>'
@@ -65,14 +70,16 @@
 
     card.innerHTML =
       '<div class="task-body">' +
-      '<h3 class="card-title">' + esc(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
-      '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
-      '<p class="text-muted" style="margin:10px 0;"><i class="fa-solid fa-location-dot"></i> ' + esc(t.nama_ruangan) + '</p>' +
-      '<p class="text-muted"><i class="fa-regular fa-user"></i> ' + esc(t.nama_pelapor) + '</p>' +
-      '<p class="text-muted" style="margin-bottom:10px;"><i class="fa-regular fa-clock"></i> ' +
-      (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</p>' +
-      '<p style="font-size:13px;color:#475569;margin-bottom:10px;">' + esc(t.deskripsi) + '</p>' +
-      (t.foto_list.length ? '<div style="display:flex;gap:6px;margin-bottom:10px;">' + t.foto_list.slice(0, 3).map((f) =>
+      '<h3 class="card-title">' + A.formatJudul(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
+      '<p style="margin:6px 0;">' + badgeStatus(t) + badgeRevisi + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
+      '<div class="task-meta">' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-solid fa-location-dot"></i></span><span class="task-meta-text">' + esc(t.nama_ruangan) + '</span></div>' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-regular fa-user"></i></span><span class="task-meta-text">' + esc(t.nama_pelapor) + '</span></div>' +
+      '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-regular fa-clock"></i></span><span class="task-meta-text">' +
+      (selesai ? 'Selesai ' + A.tanggalJam(t.waktu_selesai) : 'Dilaporkan ' + A.tanggalJam(t.tanggal_lapor)) + '</span></div>' +
+      '</div>' +
+      '<p class="task-desc">' + esc(t.deskripsi) + '</p>' +
+      (t.foto_list.length ? '<div class="task-photos">' + t.foto_list.slice(0, 3).map((f) =>
         '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) + '" alt="Foto laporan" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;"></a>').join('') + '</div>' : '') +
       revisi + tombol + '</div>';
 
@@ -145,7 +152,7 @@
         : '<span class="status-badge ' + (menunggu ? 'status-badge-warning' : 'status-badge-success') + '">' + (menunggu ? 'Menunggu review' : 'Selesai') + '</span>';
       card.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">' +
-        '<div><h3 class="card-title" style="margin:0;">' + esc(t.judul_laporan) + '</h3>' +
+        '<div><h3 class="card-title" style="margin:0;">' + A.formatJudul(t.judul_laporan) + '</h3>' +
         '<p class="text-muted" style="font-size:14px;margin-top:4px;">' + esc(t.nama_ruangan) + '</p></div>' +
         badgeRiwayat + '</div>' +
         '<div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#64748b;margin-bottom:15px;border-bottom:1px solid #f3f4f6;padding-bottom:10px;">' +
@@ -196,7 +203,8 @@
     detailAktifId = t.id_pengaduan;
 
     const set = (el, v) => { const e = document.getElementById(el); if (e) e.textContent = v; };
-    set('detailJudul', t.judul_laporan);
+    const detailJudul = document.getElementById('detailJudul');
+    if (detailJudul) detailJudul.innerHTML = A.formatJudul(t.judul_laporan);
     set('detailId', '#' + t.id_pengaduan);
     set('detailLokasi', t.nama_ruangan);
     set('detailPelapor', t.nama_pelapor);
@@ -506,7 +514,7 @@
        ------------------------------------------------------------ */
     window.__isiModalTeknisi = function (t) {
       document.getElementById('modalTaskCode').textContent = '#' + t.id_pengaduan;
-      document.getElementById('modalTaskTitle').textContent = t.judul_laporan;
+      document.getElementById('modalTaskTitle').innerHTML = A.formatJudul(t.judul_laporan);
       statusField.value = t.status_tugas;
       const catatanAda = t.catatan_teknisi || '';
       const usulAda = catatanAda.startsWith('[Usul ke Pusat] ');
@@ -550,7 +558,7 @@
     document.getElementById('modalTeknisiUpdate').classList.remove('hidden');
 
     document.getElementById('modalTaskCode').textContent = '#' + t.id_pengaduan;
-    document.getElementById('modalTaskTitle').textContent = t.judul_laporan;
+    document.getElementById('modalTaskTitle').innerHTML = A.formatJudul(t.judul_laporan);
     document.getElementById('selectStatusTugas').value = t.status_tugas;
     const catatanAdaBuka = t.catatan_teknisi || '';
     const usulAdaBuka = catatanAdaBuka.startsWith('[Usul ke Pusat] ');

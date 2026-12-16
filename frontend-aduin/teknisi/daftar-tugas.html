@@ -92,7 +92,7 @@
   </div>
     <!-- MODAL DETAIL PENGADUAN -->
 <div id="modalDetailPengaduan" class="modal-overlay hidden" onclick="tutupDetail()">
-  <div class="modal-box modal-box-scroll" onclick="event.stopPropagation()">
+  <div class="modal-box modal-box-scroll modal-detail" onclick="event.stopPropagation()">
 
     <!-- HEADER (sticky, shrink-0) -->
     <div class="modal-header">
@@ -104,31 +104,31 @@
     </div>
 
     <!-- BODY (scroll independen) -->
-    <div class="modal-body" style="font-size: 13px;">
-      <div>
-        <p style="margin: 0 0 6px;"><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
-        <p style="margin: 0 0 6px;"><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
-        <p style="margin: 0 0 6px;"><strong>Status:</strong> <span id="detailStatus">-</span></p>
-        <p style="margin: 0;"><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
+    <div class="modal-body detail-modal-body">
+      <div class="detail-grid">
+        <div class="detail-row"><span class="detail-label">Lokasi:</span><span id="detailLokasi" class="detail-value">-</span></div>
+        <div class="detail-row"><span class="detail-label">Pelapor:</span><span id="detailPelapor" class="detail-value">-</span></div>
+        <div class="detail-row"><span class="detail-label">Status:</span><span id="detailStatus" class="detail-value status-pill">-</span></div>
+        <div class="detail-row"><span class="detail-label">Tanggal:</span><span id="detailTanggal" class="detail-value">-</span></div>
       </div>
 
       <!-- FOTO SEBELUM (dari pelapor) -->
-      <div>
-        <span class="detail-section-label">Foto Sebelum (dari Pelapor)</span>
+      <section class="detail-section">
+        <h4 class="detail-section-label">Foto Sebelum (dari Pelapor)</h4>
         <div id="detailFotoSebelum" class="detail-photo-grid"></div>
-      </div>
+      </section>
 
       <!-- FOTO SESUDAH (hasil teknisi) -->
-      <div>
-        <span class="detail-section-label">Foto Hasil Pengerjaan (Teknisi)</span>
+      <section class="detail-section">
+        <h4 class="detail-section-label">Foto Hasil Pengerjaan (Teknisi)</h4>
         <div id="detailFotoSesudah" class="detail-photo-grid"></div>
-      </div>
+      </section>
 
       <!-- CATATAN TEKNISI -->
-      <div style="padding: 12px; background: #f8fafc; border-radius: 8px;">
-        <span class="detail-section-label" style="margin-bottom: 4px;">Catatan Teknisi</span>
-        <span id="detailDeskripsi" style="white-space: pre-wrap; word-break: break-word;">-</span>
-      </div>
+      <section class="detail-section">
+        <h4 class="detail-section-label">Catatan Teknisi</h4>
+        <div id="detailDeskripsi" class="detail-copy-box">-</div>
+      </section>
     </div>
 
     <!-- FOOTER (sticky, shrink-0) -->

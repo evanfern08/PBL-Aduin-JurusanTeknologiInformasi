@@ -162,34 +162,35 @@
         </div>
         <button type="button" class="modal-close" onclick="tutupDetail()">✕</button>
       </div>
-      <div class="modal-body report-detail-body" style="font-size: 13px;">
-        <p><strong>Pelapor:</strong> <span id="detailPelapor">-</span></p>
-        <p><strong>Lokasi:</strong> <span id="detailLokasi">-</span></p>
-        <p><strong>Kategori:</strong> <span id="detailKategori">-</span></p>
-        <p><strong>Status:</strong> <span id="detailStatus">-</span></p>
-        <p id="detailVerifikasi">-</p>
-        <p><strong>Tanggal:</strong> <span id="detailTanggal">-</span></p>
-        <div class="report-detail-description">
-          <strong>Deskripsi:</strong><br>
-          <span id="detailDeskripsi">-</span>
+      <div class="modal-body report-detail-body detail-modal-body">
+        <div class="detail-grid">
+          <div class="detail-row"><span class="detail-label">Pelapor:</span><span id="detailPelapor" class="detail-value">-</span></div>
+          <div class="detail-row"><span class="detail-label">Lokasi:</span><span id="detailLokasi" class="detail-value">-</span></div>
+          <div class="detail-row"><span class="detail-label">Kategori:</span><span id="detailKategori" class="detail-value">-</span></div>
+          <div class="detail-row"><span class="detail-label">Status:</span><span id="detailStatus" class="detail-value status-pill">-</span></div>
+          <div class="detail-row"><span class="detail-label">Diverifikasi oleh:</span><span id="detailVerifikasi" class="detail-value">-</span></div>
+          <div class="detail-row"><span class="detail-label">Tanggal:</span><span id="detailTanggal" class="detail-value">-</span></div>
         </div>
+        <section class="detail-section">
+          <h4 class="detail-section-label">Deskripsi</h4>
+          <div id="detailDeskripsi" class="detail-copy-box">-</div>
+        </section>
         <!-- UNTUK FOTO (galeri multi foto) -->
-        <div id="detailFotoContainer" style="display:none;">
-          <strong>Foto Bukti Kerusakan:</strong>
-          <div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%; margin-top:8px;"></div>
+          <div id="detailFotoContainer" class="detail-section" style="display:none;">
+            <div class="detail-section-label">Foto Bukti Kerusakan:</div>
+            <div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%; margin-top:0;"></div>
         </div>
         
         <!-- hasil kerja teknisi -->
-        <div id="detailHasil" class="report-detail-result" style="display:none;"></div>
+          <div id="detailHasil" class="detail-section report-detail-result" style="display:none;"></div>
 
         <!-- riwayat perubahan status -->
-        <div class="report-detail-history">
-          <strong>Riwayat Perubahan Status</strong>
-          <div id="detailChangeLog" style="margin-top:8px;"></div>
+          <div class="detail-section report-detail-history">
+            <div class="detail-section-label">Riwayat Perubahan Status</div>
+          <div id="detailChangeLog"></div>
         </div>
       </div>
-      <div class="modal-footer" id="detailFooter"
-        style="display:none; margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div class="modal-footer" id="detailFooter" style="display:none;">
         <p style="font-size:12px; color:#64748b; margin-bottom:10px;">
           Laporan ini ditangani UPA PP Pusat. Ubah status setelah penanganan di pusat selesai.
         </p>

@@ -135,7 +135,7 @@
         '<td><span class="cell-name" style="display:block;">' + esc(l.nama_ruangan) + '</span>' +
         '<span class="cell-meta" style="display:block;margin-top:3px;">Lantai ' + l.lantai + '</span></td>' +
         '<td><span class="status-pill">' + esc(l.nama_kategori) + '</span>' +
-        '<span class="cell-meta" style="display:block;margin-top:6px;">' + esc(l.judul_laporan) + '</span>' +
+        '<span class="cell-meta" style="display:block;margin-top:6px;">' + A.formatJudul(l.judul_laporan) + '</span>' +
         '<span class="cell-meta" style="display:block;">' + A.tanggalJam(l.tanggal_lapor) + '</span></td>' +
         '<td class="text-center">' + foto + '</td><td class="text-right">' + aksi + '</td>';
 
@@ -245,6 +245,10 @@
     card.id = 'laporan-' + l.id_pengaduan;
     card.dataset.status = l.status_ui;
     card.style.cursor = 'pointer';
+    const adaRevisi = l.status_ui === 'Dalam Perbaikan' && l.revisi_ke > 0 && l.catatan_revisi;
+    if (adaRevisi) card.classList.add('report-revision-card');
+    const badgeRevisi = adaRevisi
+      ? '<span class="revision-badge">Revisi ke-' + esc(l.revisi_ke) + '</span>' : '';
 
     const ditolak = l.status_ui === 'Ditolak';
     const pusat = l.status_ui === 'Diteruskan ke Pusat';
@@ -309,15 +313,16 @@
         esc(A.tanggalJam(l.ditolak_at || waktuVerifikasi)) +
         (l.alasan_penolakan ? '<br>Alasan penolakan: ' + esc(l.alasan_penolakan) : '') + '</p>';
     }
-    else if (l.status_ui === 'Dalam Perbaikan' && l.revisi_ke > 0 && l.catatan_revisi) {
-      catatan = '<p style="font-size:12px;color:#b45309;margin-top:10px;">Revisi ke-' + l.revisi_ke + ' dikirim ke teknisi: ' + esc(l.catatan_revisi) + '</p>';
+    else if (adaRevisi) {
+      catatan = '<div class="revision-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Revisi ke-' +
+        esc(l.revisi_ke) + ' dikirim ke teknisi: ' + esc(l.catatan_revisi) + '</span></div>';
     }
 
     card.innerHTML =
-      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + esc(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
+      '<div class="riwayat-head"><div><h3 class="riwayat-title">' + A.formatJudul(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
       '<p class="riwayat-meta">' + esc(l.nama_ruangan) + ' · Pelapor: ' + esc(l.nama_pelapor) + ' · ' + A.tanggalJam(l.tanggal_lapor) + '</p></div>' +
       (usulPusat ? '<span class="status-pill" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;">Usulan ke Pusat</span>' : '') +
-      '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span></div>' + catatan +
+      '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span>' + badgeRevisi + '</div>' + catatan +
       '<div class="timeline-wrap"><div class="timeline-label">Progress Tracker Timeline</div><div class="timeline">' + timeline + '</div></div>' +
       (aksi ? '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">' + aksi + '</div>' : '');
 
@@ -835,7 +840,8 @@
     try { d = await API.get('verifikator/detail.php', { id: id }); }
     catch (err) { A.showToast(err.message, 'error'); return; }
 
-    setText('detailJudul', d.judul_laporan);
+    const detailJudul = $('detailJudul');
+    if (detailJudul) detailJudul.innerHTML = A.formatJudul(d.judul_laporan);
     setText('detailId', '#' + d.id_pengaduan);
     setText('detailPelapor', d.nama_pelapor + (d.identitas_pelapor ? ' (' + d.identitas_pelapor + ')' : ''));
     setText('detailLokasi', d.nama_ruangan);
@@ -848,8 +854,11 @@
     const waktuVerifikasi = ditolak
       ? (d.ditolak_at || d.diverifikasi_at || d.tanggal_verifikasi)
       : (d.diverifikasi_at || d.tanggal_verifikasi);
-    setText('detailVerifikasi', (ditolak ? 'Ditolak oleh: ' : 'Diverifikasi oleh: ') +
-      (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
+    const verifikasiValue = $('detailVerifikasi');
+    if (verifikasiValue && verifikasiValue.previousElementSibling) {
+      verifikasiValue.previousElementSibling.textContent = ditolak ? 'Ditolak oleh:' : 'Diverifikasi oleh:';
+    }
+    setText('detailVerifikasi', (namaVerifikator || '-') + ' · ' + A.tanggalJam(waktuVerifikasi));
     setText('detailTanggal', A.tanggalJam(d.tanggal_lapor));
     setText('detailDeskripsi', d.deskripsi || '-');
 
@@ -857,7 +866,7 @@
     if (fotoBox) {
       if (d.foto_list.length) {
         fotoBox.style.display = 'block';
-        fotoBox.innerHTML = '<strong>Foto Bukti Kerusakan:</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+        fotoBox.innerHTML = '<div class="detail-section-label">Foto Bukti Kerusakan:</div><div id="detailFotoGrid" class="gallery-thumb-grid" style="max-width:100%;margin-top:0;">' +
           d.foto_list.map((f) => '<a href="' + esc(A.fileUrl(f)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(f)) +
             '" alt="Foto kerusakan" style="height:110px;border-radius:8px;border:1px solid #e2e8f0;object-fit:cover;"></a>').join('') + '</div>';
       } else { fotoBox.style.display = 'none'; fotoBox.innerHTML = ''; }
@@ -867,15 +876,16 @@
     if (hasil) {
       if (d.catatan_teknisi || d.foto_hasil || d.foto_sebelum) {
         hasil.style.display = 'block';
-        const foto = (judul, p) => p ? '<div style="margin-top:8px;"><em>' + judul + '</em><br><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
-          '" alt="' + judul + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></div>' : '';
+        const foto = (judul, p) => p ? '<section class="detail-section"><h4 class="detail-section-label">' + esc(judul) + '</h4><a href="' + esc(A.fileUrl(p)) + '" target="_blank" rel="noopener"><img src="' + esc(A.fileUrl(p)) +
+          '" alt="' + esc(judul) + '" style="max-width:100%;max-height:150px;border-radius:8px;"></a></section>' : '';
         const catatanTeknisi = d.catatan_teknisi || '';
         const usulPusat = catatanTeknisi.startsWith('[Usul ke Pusat] ');
         const catatanTampil = usulPusat ? catatanTeknisi.slice('[Usul ke Pusat] '.length) : catatanTeknisi;
         hasil.innerHTML =
-          (usulPusat ? '<p style="background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</p>' : '') +
-          '<strong>Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + ':</strong><br>' +
-          esc(catatanTampil || '-') + foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
+          (usulPusat ? '<div class="detail-copy-box detail-copy-box-info"><strong>Usulan ke Pusat:</strong> Teknisi mengusulkan laporan ini diteruskan ke Pusat (bukan ranah jurusan).</div>' : '') +
+          '<h4 class="detail-section-label">Hasil kerja teknisi' + (d.nama_teknisi ? ' (' + esc(d.nama_teknisi) + ')' : '') + '</h4>' +
+          '<div class="detail-copy-box detail-copy-box-warning">' + esc(catatanTampil || '-') + '</div>' +
+          foto('Foto sebelum', d.foto_sebelum) + foto('Foto sesudah', d.foto_hasil);
       } else { hasil.style.display = 'none'; }
     }
 
