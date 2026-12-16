@@ -480,22 +480,6 @@ function ambil_superadmin(PDO $pdo): array {
 }
 
 /**
- * Verifikasi ulang password Super Admin saat melakukan tindakan berbahaya.
- * Gagal -> 403 JSON.
- */
-function verifikasi_password_admin(PDO $pdo, int $idAdmin, string $passwordAdmin): void {
-    if ($passwordAdmin === '') {
-        json_response(null, 'Konfirmasi password Super Admin wajib diisi untuk tindakan ini.', 403);
-    }
-    $stmt = $pdo->prepare("SELECT password FROM users WHERE id_user = :id AND role = 'superadmin' AND aktif = TRUE");
-    $stmt->execute([':id' => $idAdmin]);
-    $hash = $stmt->fetchColumn();
-    if ($hash === false || !cek_password($passwordAdmin, (string)$hash)) {
-        json_response(null, 'Password Super Admin tidak sesuai.', 403);
-    }
-}
-
-/**
  * Catat aktivitas tulis Super Admin ke tabel audit_log tanpa menggagalkan aksi utama.
  */
 function catat_audit(PDO $pdo, int $idAdmin, string $aksi, string $objek, ?string $idObjek, string $ringkasan): void {
@@ -523,69 +507,16 @@ function terjemahkan_error_db(PDOException $e, string $pesanDefault): string {
     $code = (string)$e->getCode();
     switch ($code) {
         case '23505':
-            return 'Data duplikat: email atau nomor induk sudah terdaftar.';
+            return 'Data duplikat: nama sudah terdaftar.';
         case '23503':
-            return 'Data tidak dapat dihapus atau diubah karena masih dipakai oleh data lain.';
+            return 'Data tidak dapat dihapus karena masih dipakai oleh laporan.';
         case '23514':
-            return 'Nilai data tidak sesuai dengan aturan validasi database.';
+            return 'Nilai data tidak memenuhi aturan validasi database.';
         case '22P02':
             return 'Format parameter atau ID tidak valid.';
         default:
             return $pesanDefault;
     }
-}
-
-/**
- * Hitung data terkait milik suatu user (laporan, tugas, riwayat, audit) untuk validasi hapus/ubah peran.
- */
-function cek_keterkaitan_user(PDO $pdo, int $idUser): array {
-    $stmt = $pdo->prepare(
-        "SELECT
-            (SELECT COUNT(*) FROM pengaduan WHERE id_pelapor = :u1 OR id_verifikator = :u2) AS laporan,
-            (SELECT COUNT(*) FROM pengaduan WHERE (id_pelapor = :u3 OR id_verifikator = :u4) AND status NOT IN ('Selesai', 'Ditolak')) AS laporan_aktif,
-            (SELECT COUNT(*) FROM penanganan_tugas WHERE id_teknisi = :u5) AS tugas,
-            (SELECT COUNT(*) FROM penanganan_tugas pt JOIN pengaduan p ON p.id_pengaduan = pt.id_pengaduan
-             WHERE pt.id_teknisi = :u6 AND p.status = 'Diproses' AND pt.waktu_selesai IS NULL) AS tugas_aktif,
-            (SELECT COUNT(*) FROM riwayat_status WHERE changed_by = :u7) AS riwayat,
-            (SELECT COUNT(*) FROM audit_log WHERE id_admin = :u8) AS audit"
-    );
-    $stmt->execute([
-        ':u1' => $idUser, ':u2' => $idUser, ':u3' => $idUser, ':u4' => $idUser,
-        ':u5' => $idUser, ':u6' => $idUser, ':u7' => $idUser, ':u8' => $idUser,
-    ]);
-    $row = $stmt->fetch() ?: [];
-    return [
-        'laporan'       => (int)($row['laporan'] ?? 0),
-        'laporan_aktif' => (int)($row['laporan_aktif'] ?? 0),
-        'tugas'         => (int)($row['tugas'] ?? 0),
-        'tugas_aktif'   => (int)($row['tugas_aktif'] ?? 0),
-        'riwayat'       => (int)($row['riwayat'] ?? 0),
-        'audit'         => (int)($row['audit'] ?? 0),
-    ];
-}
-
-/**
- * Buat password sementara acak yang mudah dibaca (tanpa karakter ambigu 0/O/1/l/I).
- */
-function buat_password_sementara(int $panjang = 12): string {
-    $hurufBesar = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    $hurufKecil = 'abcdefghijkmnpqrstuvwxyz';
-    $angka      = '23456789';
-    $semua      = $hurufBesar . $hurufKecil . $angka;
-
-    $chars = [
-        $hurufBesar[random_int(0, strlen($hurufBesar) - 1)],
-        $hurufKecil[random_int(0, strlen($hurufKecil) - 1)],
-        $angka[random_int(0, strlen($angka) - 1)],
-    ];
-    for ($i = count($chars); $i < $panjang; $i++) {
-        $chars[] = $semua[random_int(0, strlen($semua) - 1)];
-    }
-    for ($i = count($chars) - 1; $i > 0; $i--) {
-        $j = random_int(0, $i);
-        [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
-    }
-    return implode('', $chars);
 }
 
 /* ======================================================================

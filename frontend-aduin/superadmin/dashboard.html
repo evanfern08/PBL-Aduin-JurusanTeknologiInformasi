@@ -42,6 +42,10 @@
             <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
             <span>Kelola Akun</span>
           </a>
+          <a href="master-data.html" class="nav-link">
+            <i class="fa-solid fa-database" aria-hidden="true"></i>
+            <span>Data Master</span>
+          </a>
           <a href="../pengaturan.html" class="nav-link">
             <i class="fa-solid fa-gear" aria-hidden="true"></i>
             <span>Pengaturan</span>
@@ -86,20 +90,27 @@
           <div class="sa-toolbar">
             <div>
               <h2 class="card-title" style="margin:0;">Ringkasan Sistem ADUIN</h2>
-              <p class="card-subtitle">Pantau jumlah akun per peran, status laporan, dan aktivitas admin terbaru.</p>
+              <p class="card-subtitle">Pantau jumlah akun per peran, status laporan, dan 5 aktivitas admin terbaru.</p>
             </div>
             <div class="sa-shortcut-grid">
+              <button type="button" id="btnRefreshDashboard" class="btn btn-ghost">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                <span>Muat Ulang</span>
+              </button>
               <a href="akun.html" class="btn btn-primary">
                 <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
-                <span>Kelola Akun</span>
-              </a>
-              <a href="../pengaturan.html" class="btn btn-ghost">
-                <i class="fa-solid fa-gear" aria-hidden="true"></i>
-                <span>Pengaturan</span>
+                <span>Lihat Daftar Akun</span>
               </a>
             </div>
           </div>
-          <p id="dashboardStatusMsg" class="text-muted" style="margin: 10px 0 0; font-size: 13px;" hidden></p>
+
+          <div id="dashboardStateBox" class="sa-danger-box hidden" style="margin-top:12px;">
+            <p id="dashboardErrorMsg" style="margin:0 0 10px 0;"></p>
+            <button type="button" id="btnRetryDashboard" class="btn btn-danger">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+              <span>Coba lagi</span>
+            </button>
+          </div>
         </section>
 
         <!-- AKUN PER PERAN -->
@@ -122,9 +133,9 @@
               <span class="metric-note" id="notePetugasDetail">Sekjur &amp; Teknisi</span>
             </div>
             <div class="glass-card metric-card">
-              <span class="metric-label">Perlu Perhatian</span>
+              <span class="metric-label">Belum Verif &amp; Nonaktif</span>
               <strong class="metric-value" id="metricBelumVerif">–</strong>
-              <span class="metric-note" id="noteAdminNonaktif">Belum verifikasi email</span>
+              <span class="metric-note" id="noteAdminNonaktif">Memuat data...</span>
             </div>
           </div>
         </section>
@@ -156,20 +167,35 @@
           </div>
         </section>
 
-        <!-- 5 AKTIVITAS TERBARU -->
-        <section class="glass-card" aria-label="Aktivitas admin terbaru">
-          <div class="sa-section-header">
+        <!-- TABEL 5 AKTIVITAS TERBARU -->
+        <section class="glass-card" style="padding:0;overflow:hidden;" aria-label="Tabel aktivitas admin terbaru">
+          <div style="padding:20px 24px 12px;" class="sa-section-header">
             <div>
-              <h2 class="card-title" style="margin:0;">Aktivitas Admin Terbaru</h2>
-              <p class="card-subtitle">5 tindakan tulis terakhir oleh Super Admin.</p>
+              <h2 class="card-title" style="margin:0;">5 Aktivitas Admin Terbaru</h2>
+              <p class="card-subtitle">Entri terbaru dari tabel audit log sistem.</p>
             </div>
             <a href="akun.html" class="btn btn-ghost">
-              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-              <span>Buka Kelola Akun</span>
+              <i class="fa-solid fa-users" aria-hidden="true"></i>
+              <span>Buka Daftar Akun</span>
             </a>
           </div>
-          <div id="auditRecentList" class="sa-audit-list">
-            <p class="text-muted" style="margin:0;font-size:13px;">Memuat aktivitas terbaru...</p>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Admin</th>
+                  <th>Aksi</th>
+                  <th>Objek</th>
+                  <th>Ringkasan</th>
+                </tr>
+              </thead>
+              <tbody id="auditRecentBody">
+                <tr>
+                  <td colspan="5" class="text-center" style="padding:28px;color:var(--muted);">Memuat aktivitas terbaru...</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </main>

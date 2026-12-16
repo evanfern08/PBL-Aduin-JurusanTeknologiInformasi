@@ -48,12 +48,13 @@ try {
     }
 
     if ($aktif !== '' && $aktif !== 'semua') {
-        if (in_array($aktif, ['1', 'true', 'aktif'], true)) {
+        $aktifLower = strtolower($aktif);
+        if (in_array($aktifLower, ['ya', '1', 'true', 'aktif'], true)) {
             $where[] = "u.aktif = TRUE";
-        } elseif (in_array($aktif, ['0', 'false', 'nonaktif'], true)) {
+        } elseif (in_array($aktifLower, ['tidak', '0', 'false', 'nonaktif'], true)) {
             $where[] = "u.aktif = FALSE";
         } else {
-            json_response(null, 'Filter status akun tidak valid.', 400);
+            json_response(null, 'Filter status akun harus semua, ya, atau tidak.', 400);
         }
     }
 
@@ -125,6 +126,7 @@ try {
 
     json_response([
         'items' => $items,
+        'total' => $total,
         'meta'  => [
             'total'       => $total,
             'page'        => $page,

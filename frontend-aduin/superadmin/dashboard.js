@@ -1,5 +1,5 @@
 /**
- * superadmin/dashboard.js - Halaman Dashboard Super Admin (Fase 2).
+ * superadmin/dashboard.js - Halaman Dashboard Super Admin (Fase 2A: baca saja).
  */
 (function () {
   'use strict';
@@ -15,54 +15,77 @@
     if (el) el.textContent = String(value);
   };
 
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function renderAuditBarisPesan(pesan, isError) {
+    const tbody = document.getElementById('auditRecentBody');
+    if (!tbody) return;
+    const tr = document.createElement('tr');
+    const td = el('td', 'text-center', pesan);
+    td.colSpan = 5;
+    td.style.padding = '28px';
+    td.style.color = isError ? 'var(--red)' : 'var(--muted)';
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+  }
+
   function renderAktivitas(list) {
-    const box = document.getElementById('auditRecentList');
-    if (!box) return;
-    box.replaceChildren();
+    const tbody = document.getElementById('auditRecentBody');
+    if (!tbody) return;
+    tbody.replaceChildren();
 
     if (!Array.isArray(list) || !list.length) {
-      const p = document.createElement('p');
-      p.className = 'text-muted';
-      p.style.margin = '0';
-      p.style.fontSize = '13px';
-      p.textContent = 'Belum ada aktivitas tercatat di audit log.';
-      box.appendChild(p);
+      renderAuditBarisPesan('Belum ada aktivitas tercatat di audit log.', false);
       return;
     }
 
     list.forEach((item) => {
-      const card = document.createElement('div');
-      card.className = 'sa-audit-item';
+      const tr = document.createElement('tr');
 
-      const top = document.createElement('div');
-      top.className = 'sa-audit-top';
+      const tdWaktu = el('td', 'cell-meta', A.tanggalJam(item.dibuat_at));
+      const tdAdmin = el('td', 'cell-name', item.nama_admin || 'Admin');
 
-      const badge = document.createElement('span');
-      badge.className = 'status-pill status-pill-info';
-      badge.textContent = (item.aksi || '-') + (item.id_objek ? ' #' + item.id_objek : '');
+      const tdAksi = document.createElement('td');
+      tdAksi.appendChild(el('span', 'status-pill status-pill-info', item.aksi || '-'));
 
-      const meta = document.createElement('span');
-      meta.className = 'sa-audit-meta';
-      meta.textContent = (item.nama_admin || 'Admin') + ' · ' + A.tanggalJam(item.dibuat_at);
+      const objekTeks = (item.objek || '-') + (item.id_objek ? ' #' + item.id_objek : '');
+      const tdObjek = el('td', null, objekTeks);
+      const tdRingkas = el('td', null, item.ringkasan || '-');
 
-      const desc = document.createElement('p');
-      desc.className = 'sa-audit-desc';
-      desc.textContent = item.ringkasan || '-';
-
-      top.append(badge, meta);
-      card.append(top, desc);
-      box.appendChild(card);
+      tr.append(tdWaktu, tdAdmin, tdAksi, tdObjek, tdRingkas);
+      tbody.appendChild(tr);
     });
   }
 
-  async function muatDashboard() {
-    const statusEl = document.getElementById('dashboardStatusMsg');
+  function setLoadingState() {
+    const stateBox = document.getElementById('dashboardStateBox');
+    if (stateBox) stateBox.classList.add('hidden');
+    ['metricTotal', 'metricPelapor', 'metricPetugas', 'metricBelumVerif', 'lapTotal', 'lapMenunggu', 'lapProses', 'lapSelesai'].forEach((id) => {
+      setText(id, '…');
+    });
+    setText('noteAktifNonaktif', 'Memuat data...');
+    setText('noteAdminNonaktif', 'Memuat data...');
+    renderAuditBarisPesan('Memuat aktivitas terbaru...', false);
+  }
 
+  async function muatDashboard() {
     if (!sesi.token) {
       A.clearSession();
       window.location.replace(A.ROOT + 'login.html');
       return;
     }
+
+    const btnRefresh = document.getElementById('btnRefreshDashboard');
+    const btnRetry = document.getElementById('btnRetryDashboard');
+    if (btnRefresh) btnRefresh.disabled = true;
+    if (btnRetry) btnRetry.disabled = true;
+
+    setLoadingState();
 
     try {
       const data = await A.API.get('superadmin/dashboard.php');
@@ -103,7 +126,6 @@
       setText('noteLapAkhirDetail', 'Selesai: ' + (lap.selesai ?? 0) + ' · Ditolak: ' + (lap.ditolak ?? 0));
 
       renderAktivitas(data && data.aktivitas_terbaru);
-      if (statusEl) statusEl.hidden = true;
     } catch (err) {
       if (err && err.status === 401) {
         A.showToast(err.message || 'Sesi Super Admin berakhir. Silakan login ulang.', 'error');
@@ -113,13 +135,31 @@
         }, 700);
         return;
       }
-      if (statusEl) {
-        statusEl.textContent = (err && err.message) || 'Gagal memuat ringkasan sistem.';
-        statusEl.hidden = false;
-      }
-      A.showToast((err && err.message) || 'Gagal memuat dashboard Super Admin.', 'error');
+
+      const pesan = (err && err.message) || 'Gagal memuat ringkasan dashboard.';
+      const stateBox = document.getElementById('dashboardStateBox');
+      const errMsg = document.getElementById('dashboardErrorMsg');
+      if (errMsg) errMsg.textContent = pesan;
+      if (stateBox) stateBox.classList.remove('hidden');
+
+      ['metricTotal', 'metricPelapor', 'metricPetugas', 'metricBelumVerif', 'lapTotal', 'lapMenunggu', 'lapProses', 'lapSelesai'].forEach((id) => {
+        setText(id, '–');
+      });
+      setText('noteAktifNonaktif', 'Gagal memuat');
+      setText('noteAdminNonaktif', 'Gagal memuat');
+      renderAuditBarisPesan('Gagal memuat aktivitas terbaru.', true);
+      A.showToast(pesan, 'error');
+    } finally {
+      if (btnRefresh) btnRefresh.disabled = false;
+      if (btnRetry) btnRetry.disabled = false;
     }
   }
 
-  document.addEventListener('DOMContentLoaded', muatDashboard);
+  document.addEventListener('DOMContentLoaded', () => {
+    const btnRefresh = document.getElementById('btnRefreshDashboard');
+    const btnRetry = document.getElementById('btnRetryDashboard');
+    if (btnRefresh) btnRefresh.addEventListener('click', muatDashboard);
+    if (btnRetry) btnRetry.addEventListener('click', muatDashboard);
+    muatDashboard();
+  });
 })();
