@@ -2265,6 +2265,135 @@ select.glass-input { cursor: pointer; }
   }
 }
 
+.sa-audit-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sa-audit-filters .filter-field {
+  min-width: 0;
+}
+
+.sa-card-table tbody tr.sa-clickable-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sa-card-table tbody tr.sa-clickable-row:hover {
+  background: #f8fafc;
+}
+
+.sa-card-table tbody tr.sa-clickable-row:focus-visible {
+  outline: 2px solid var(--cyanblue);
+  outline-offset: -2px;
+}
+
+.sa-cell-summary {
+  max-width: 340px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 992px) {
+  .sa-audit-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .sa-card-table-wrap {
+    overflow-x: visible;
+  }
+
+  .sa-card-table,
+  .sa-card-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .sa-card-table thead {
+    display: none;
+  }
+
+  .sa-card-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  .sa-card-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .sa-card-table tbody tr.sa-empty-row {
+    align-items: center;
+    text-align: center;
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  .sa-card-table tbody tr.sa-empty-row td {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .sa-card-table tbody tr.sa-empty-row td::before {
+    content: none;
+  }
+
+  .sa-card-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border: none;
+    text-align: right;
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .sa-card-table tbody td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .sa-card-table tbody td.sa-cell-summary {
+    max-width: none;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+}
+
+@media (max-width: 520px) {
+  .sa-audit-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Email (tanpa label) */
 .profile-email {
   width: 100%;

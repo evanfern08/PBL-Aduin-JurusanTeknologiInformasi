@@ -305,6 +305,7 @@
       ['Dashboard', 'superadmin/dashboard.html', 'fa-solid fa-border-all'],
       ['Kelola Akun', 'superadmin/akun.html', 'fa-solid fa-users-gear'],
       ['Data Master', 'superadmin/master-data.html', 'fa-solid fa-database'],
+      ['Audit Log', 'superadmin/audit-log.html', 'fa-solid fa-clock-rotate-left'],
       ['Pengaturan', 'pengaturan.html', 'fa-solid fa-gear'],
     ],
   };

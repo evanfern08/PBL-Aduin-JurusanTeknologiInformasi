@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Log - Super Admin ADUIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+
+  <div class="dashboard-wrapper">
+
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-blue" id="sidebarBlue">
+      <div class="sidebar-top">
+        <a href="dashboard.html" class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="sidebar-brand-title">ADUIN</h1>
+            <p class="sidebar-brand-subtitle">Super Admin</p>
+          </div>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Menu utama Super Admin">
+          <a href="dashboard.html" class="nav-link">
+            <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="akun.html" class="nav-link">
+            <i class="fa-solid fa-users-gear" aria-hidden="true"></i>
+            <span>Kelola Akun</span>
+          </a>
+          <a href="master-data.html" class="nav-link">
+            <i class="fa-solid fa-database" aria-hidden="true"></i>
+            <span>Data Master</span>
+          </a>
+          <a href="audit-log.html" class="nav-link active" aria-current="page">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <span>Audit Log</span>
+          </a>
+          <a href="../pengaturan.html" class="nav-link">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            <span>Pengaturan</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user-card">
+          <div class="user-avatar-sm role-superadmin">SA</div>
+          <div class="sidebar-user-info">
+            <h4 class="sidebar-user-name">Super Admin</h4>
+            <p class="sidebar-user-role">Super Admin</p>
+          </div>
+        </div>
+        <a href="../login.html" class="btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <header class="content-header">
+        <div>
+          <span class="header-breadcrumb">Super Admin / <strong>Audit Log</strong></span>
+          <h1 class="header-title">Audit Log Sistem</h1>
+        </div>
+        <div class="header-actions">
+          <span class="status-badge status-badge-success session-role-badge">● Sesi Aktif Super Admin</span>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <!-- KARTU PENCARIAN & FILTER -->
+        <section class="glass-card">
+          <div class="sa-toolbar">
+            <div>
+              <h2 class="card-title" style="margin:0;">Riwayat Aktivitas Super Admin</h2>
+              <p class="card-subtitle">Catatan permanen seluruh tindakan tulis (hanya baca). Klik baris untuk detail.</p>
+            </div>
+            <div class="sa-toolbar-controls">
+              <label class="sa-search-wrap">
+                <span class="sr-only">Cari di ringkasan, objek, atau ID objek</span>
+                <input type="search" id="auditSearchInput" class="glass-input"
+                  placeholder="Cari ringkasan, objek, ID objek...">
+              </label>
+              <button type="button" id="btnResetAuditFilter" class="btn btn-ghost">
+                <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
+                <span>Reset</span>
+              </button>
+              <button type="button" id="btnRefreshAudit" class="btn btn-primary">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                <span>Muat Ulang</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sa-filter-stack">
+            <div class="sa-filter-row">
+              <span class="sa-filter-label">Filter Aksi</span>
+              <div class="filter-pills" id="filterAksiPills" role="group" aria-label="Filter aksi audit">
+                <button type="button" class="filter-pill active" data-aksi="">Semua</button>
+              </div>
+            </div>
+
+            <div class="sa-audit-filters">
+              <label class="filter-field">
+                <span class="form-label">Objek</span>
+                <select id="filterObjek" class="glass-input">
+                  <option value="">Semua objek</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span class="form-label">Admin</span>
+                <select id="filterAdmin" class="glass-input">
+                  <option value="">Semua admin</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span class="form-label">Dari Tanggal (WIB)</span>
+                <input type="date" id="filterTanggalDari" class="glass-input">
+              </label>
+
+              <label class="filter-field">
+                <span class="form-label">Sampai Tanggal (WIB)</span>
+                <input type="date" id="filterTanggalSampai" class="glass-input">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <p id="auditResultInfo" class="filter-result" aria-live="polite">Memuat audit log...</p>
+
+        <div id="auditErrorBox" class="sa-danger-box hidden">
+          <p id="auditErrorMsg" style="margin:0 0 10px 0;"></p>
+          <button type="button" id="btnRetryAudit" class="btn btn-danger">
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+            <span>Coba lagi</span>
+          </button>
+        </div>
+
+        <!-- TABEL AUDIT LOG (BERUBAH MENJADI KARTU DI MOBILE) -->
+        <section class="glass-card" style="padding:0;overflow:hidden;">
+          <div class="table-wrapper sa-card-table-wrap">
+            <table class="data-table sa-card-table">
+              <thead>
+                <tr>
+                  <th>Waktu (WIB)</th>
+                  <th>Admin</th>
+                  <th>Aksi</th>
+                  <th>Objek</th>
+                  <th>Ringkasan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelAuditBody">
+                <tr class="sa-empty-row">
+                  <td colspan="5" class="text-center" style="padding:32px;color:var(--muted);">Memuat audit log...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sa-pagination" id="auditPaginationBar">
+            <span class="sa-pagination-info" id="auditPaginationInfo">Halaman 1 dari 1</span>
+            <div class="sa-pagination-actions">
+              <button type="button" id="btnPrevAudit" class="btn btn-ghost" disabled>
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                <span>Sebelumnya</span>
+              </button>
+              <button type="button" id="btnNextAudit" class="btn btn-ghost" disabled>
+                <span>Berikutnya</span>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- MODAL DETAIL AUDIT LOG (BACA SAJA) -->
+  <div id="modalDetailAudit" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailAuditTitle">
+    <div class="modal-box sa-modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="detailAuditTitle">Detail Log Aktivitas</h3>
+          <span class="modal-subtitle" id="detailAuditSubtitle">ID Log #-</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modalDetailAudit" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="detailAuditBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modalDetailAudit">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="audit-log.js"></script>
+</body>
+
+</html>
