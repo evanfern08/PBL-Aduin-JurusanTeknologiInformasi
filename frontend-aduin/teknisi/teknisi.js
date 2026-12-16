@@ -106,8 +106,9 @@
     const def = [['Tugas Baru', h.baru], ['Sedang Dikerjakan', h.proses], ['Selesai', h.selesai]];
     tabs.innerHTML = def.map(([nama, n]) => {
       const aktif = nama === tabAktif;
-      return '<button type="button" class="btn btn-ghost" data-tab="' + nama + '" style="' +
-        (aktif ? 'color:#0284c7;border-bottom:2px solid #0284c7;border-radius:0;font-weight:600;' : 'color:#64748b;') + '">' + nama + ' (' + n + ')</button>';
+      return '<button type="button" class="btn btn-ghost technician-task-tab" data-tab="' + nama + '" style="' +
+        (aktif ? 'color:#0284c7;border-bottom:2px solid #0284c7;border-radius:0;font-weight:600;' : 'color:#64748b;') +
+        '"><span class="technician-task-tab-label">' + nama + '</span> <span class="technician-task-tab-count">(' + n + ')</span></button>';
     }).join('');
     tabs.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { tabAktif = b.dataset.tab; renderDaftarTugas(); }));
 

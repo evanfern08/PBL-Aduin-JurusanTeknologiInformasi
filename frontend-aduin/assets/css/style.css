@@ -3421,6 +3421,102 @@ select.glass-input { cursor: pointer; }
   white-space: nowrap;
 }
 
+@media (max-width: 639px) {
+  .technician-task-tabs-card {
+    padding: 0 !important;
+    overflow: visible;
+  }
+
+  #tab-container.technician-task-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px !important;
+    padding: 4px !important;
+    border: 0 !important;
+    border-radius: 16px;
+    background: #f1f5f9;
+  }
+
+  #tab-container > .technician-task-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 4px;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 12px;
+    font-weight: 600 !important;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+    box-shadow: none;
+    outline: none;
+    transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #tab-container > .technician-task-tab > .technician-task-tab-label {
+    display: block;
+    max-width: 100%;
+  }
+
+  #tab-container > .technician-task-tab > .technician-task-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 16px;
+    margin-top: 2px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  #tab-container > .technician-task-tab[style*="border-bottom"] {
+    background: #ffffff !important;
+    color: #075985 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+
+  #tab-container > .technician-task-tab[style*="border-bottom"] > .technician-task-tab-count {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  #tab-container > .technician-task-tab:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  #tab-container > .technician-task-tab:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 1px;
+  }
+}
+
+@media (hover: hover) and (max-width: 639px) {
+  #tab-container > .technician-task-tab:not([style*="border-bottom"]):hover {
+    background: transparent !important;
+    color: #334155 !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .technician-task-tab-label,
+  .technician-task-tab-count {
+    display: contents;
+  }
+}
+
 @media (max-width: 560px) {
   .report-list-header {
     align-items: center;
