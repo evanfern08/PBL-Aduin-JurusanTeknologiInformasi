@@ -56,8 +56,13 @@
     card.className = 'glass-card task-card';
     card.dataset.status = t.status_tugas;
 
-    const revisi = t.revisi_ke > 0 && t.catatan_revisi && !selesai
-      ? '<p style="font-size:12px;color:#b45309;margin:8px 0;">Revisi ke-' + t.revisi_ke + ': ' + esc(t.catatan_revisi) + '</p>' : '';
+    const adaRevisi = t.revisi_ke > 0 && t.catatan_revisi && !selesai;
+    if (adaRevisi) card.classList.add('report-revision-card');
+    const badgeRevisi = adaRevisi
+      ? '<span class="revision-badge">Revisi ke-' + esc(t.revisi_ke) + '</span>' : '';
+    const revisi = adaRevisi
+      ? '<div class="revision-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Revisi ke-' +
+        esc(t.revisi_ke) + ': ' + esc(t.catatan_revisi) + '</span></div>' : '';
 
     const tombol = selesai
       ? '<button class="btn btn-ghost" style="width:100%;border:1px solid #cbd5e1;" data-aksi="detail">Lihat Detail Pengerjaan</button>'
@@ -66,7 +71,7 @@
     card.innerHTML =
       '<div class="task-body">' +
       '<h3 class="card-title">' + A.formatJudul(t.judul_laporan) + ' <small style="float:right;font-size:12px;color:#666;">#' + t.id_pengaduan + '</small></h3>' +
-      '<p style="margin:6px 0;">' + badgeStatus(t) + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
+      '<p style="margin:6px 0;">' + badgeStatus(t) + badgeRevisi + '<span class="status-pill status-pill-neutral">' + esc(t.nama_kategori) + '</span></p>' +
       '<div class="task-meta">' +
       '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-solid fa-location-dot"></i></span><span class="task-meta-text">' + esc(t.nama_ruangan) + '</span></div>' +
       '<div class="task-meta-row"><span class="task-meta-icon"><i class="fa-regular fa-user"></i></span><span class="task-meta-text">' + esc(t.nama_pelapor) + '</span></div>' +

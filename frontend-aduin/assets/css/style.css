@@ -3136,6 +3136,52 @@ select.glass-input { cursor: pointer; }
   margin: 12px 0 10px;
 }
 
+.report-revision-card {
+  border-left: 4px solid #fbbf24;
+  background: rgba(255, 251, 235, 0.6);
+  box-shadow: 0 0 0 1px #fde68a, var(--shadow-md);
+}
+
+.revision-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid #fcd34d;
+  border-radius: 9999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.revision-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 10px 0 12px;
+  padding: 12px;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.revision-note > i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #d97706;
+}
+
+.revision-note > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .report-detail-result {
   padding: 0;
   border-radius: 0;

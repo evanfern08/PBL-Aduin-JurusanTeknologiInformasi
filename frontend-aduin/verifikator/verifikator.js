@@ -273,6 +273,10 @@
         const ditolak = l.status_ui === 'Ditolak';
         const pusat = l.status_ui === 'Diteruskan ke Pusat';
         const review = l.status_ui === 'Menunggu Review Hasil';
+        const adaRevisi = l.status_ui === 'Dalam Perbaikan' && l.revisi_ke > 0 && l.catatan_revisi;
+        if (adaRevisi) card.classList.add('report-revision-card');
+        const badgeRevisi = adaRevisi
+            ? '<span class="revision-badge">Revisi ke-' + esc(l.revisi_ke) + '</span>' : '';
         const idx = URUTAN[l.status_ui] ?? 0;
 
         const node = [
@@ -304,14 +308,15 @@
 
         let catatan = '';
         if (ditolak && l.alasan_penolakan) catatan = '<p style="font-size:12px;color:#b91c1c;margin-top:10px;">Alasan penolakan: ' + esc(l.alasan_penolakan) + '</p>';
-        else if (l.status_ui === 'Dalam Perbaikan' && l.revisi_ke > 0 && l.catatan_revisi) {
-            catatan = '<p style="font-size:12px;color:#b45309;margin-top:10px;">Revisi ke-' + l.revisi_ke + ' dikirim ke teknisi: ' + esc(l.catatan_revisi) + '</p>';
+        else if (adaRevisi) {
+            catatan = '<div class="revision-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Revisi ke-' +
+                esc(l.revisi_ke) + ' dikirim ke teknisi: ' + esc(l.catatan_revisi) + '</span></div>';
         }
 
         card.innerHTML =
             '<div class="riwayat-head"><div><h3 class="riwayat-title">' + A.formatJudul(l.judul_laporan) + '<span class="riwayat-code">#' + l.id_pengaduan + '</span></h3>' +
             '<p class="riwayat-meta">' + esc(l.nama_ruangan) + ' · Pelapor: ' + esc(l.nama_pelapor) + ' · ' + A.tanggalJam(l.tanggal_lapor) + '</p></div>' +
-            '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span></div>' + catatan +
+            '<span class="status-pill ' + A.pillClass(l.status_ui) + '">' + esc(l.status_ui) + '</span>' + badgeRevisi + '</div>' + catatan +
             '<div class="timeline-wrap"><div class="timeline-label">Progress Tracker Timeline</div><div class="timeline">' + timeline + '</div></div>' +
             (aksi ? '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">' + aksi + '</div>' : '');
 
